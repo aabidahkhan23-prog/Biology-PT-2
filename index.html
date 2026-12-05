@@ -1091,16 +1091,10 @@
       crocodile: "Tropical rivers, wetlands, and estuaries",
       snake: "Forests, grasslands, deserts, and wetlands"
     };
-    const collectionStorageKey = "biology-key-quest-discoveries";
+    let discoveredAnimals = [];
 
     function getDiscoveredAnimals() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(collectionStorageKey) || "[]");
-        if (!Array.isArray(saved)) return [];
-        return [...new Set(saved.filter((animal) => Object.prototype.hasOwnProperty.call(animals, animal)))];
-      } catch {
-        return [];
-      }
+      return [...discoveredAnimals];
     }
 
     function updateCollectionSummary(discovered = getDiscoveredAnimals()) {
@@ -1189,11 +1183,7 @@
       const discovered = getDiscoveredAnimals();
       const isNewDiscovery = !discovered.includes(animal);
       if (isNewDiscovery) discovered.push(animal);
-      try {
-        localStorage.setItem(collectionStorageKey, JSON.stringify(discovered));
-      } catch {
-        // The current win screen still works when browser storage is unavailable.
-      }
+      discoveredAnimals = discovered;
       const discoveryIndex = discovered.indexOf(animal) + 1;
       const badge = document.getElementById("discovery-badge");
       badge.classList.toggle("is-collected", !isNewDiscovery);
