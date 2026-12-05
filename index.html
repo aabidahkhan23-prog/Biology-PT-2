@@ -184,6 +184,25 @@
       line-height: 1.5;
     }
 
+    .animal-roster {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 650px;
+      margin: 26px auto 32px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .animal-roster li {
+      padding: 12px 10px;
+      border: 1px solid #ebe4fc;
+      border-radius: 14px;
+      background: #faf8ff;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
     .step {
       display: grid;
       width: 36px;
@@ -275,14 +294,6 @@
     .answer-no { background: var(--pink); }
     .answer.is-dragging { position: fixed; z-index: 4; pointer-events: none; transform: scale(1.06); }
 
-    .feedback {
-      min-height: 32px;
-      margin: 16px 0 0;
-      color: #c64062;
-      font-size: 21px;
-      font-weight: 900;
-    }
-
     .win-panel { position: relative; overflow: hidden; }
     .win-emoji { margin: 6px 0 12px; font-size: 65px; }
     .win-title { color: var(--pink); }
@@ -312,6 +323,8 @@
       .game-panel { padding: 22px 15px; }
       .answer-row { gap: 10px; }
       .answer { min-height: 60px; }
+      .animal-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .animal-roster li { padding: 10px 6px; font-size: 14px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -334,7 +347,7 @@
         <div class="hero-sticker" aria-hidden="true">🧭</div>
         <p class="eyebrow">A curious little creature is waiting</p>
         <h1 id="home-title">The Great Biology Key Quest</h1>
-        <p class="intro">Follow the clues, make your choices, and discover which animal is hiding at the end of the key!</p>
+        <p class="intro">Think of an animal from the field guide. Answer the clues to discover which one you picked!</p>
         <div class="button-row">
           <button class="button button-green button-large" id="start-button" type="button">Start the quest</button>
           <button class="button button-blue button-large" id="home-how-button" type="button">How to play</button>
@@ -347,8 +360,8 @@
         <p class="intro">A dichotomous key helps identify living things by asking a series of two-choice questions.</p>
         <ol class="how-list">
           <li><span class="step">1</span><span>Read the clue and look for the feature it describes.</span></li>
-          <li><span class="step">2</span><span>Drag <strong>YES</strong> or <strong>NO</strong> into the answer box. You can also tap an answer.</span></li>
-          <li><span class="step">3</span><span>Follow the next clue. If you get one wrong, try again!</span></li>
+          <li><span class="step">2</span><span>Choose an animal from the field guide and keep it secret—don't click its name.</span></li>
+          <li><span class="step">3</span><span>Drag <strong>YES</strong> or <strong>NO</strong> into the answer box, or tap your answer.</span></li>
           <li><span class="step">4</span><span>Reach the end of the key to reveal your mystery animal.</span></li>
         </ol>
         <div class="button-row">
@@ -357,23 +370,45 @@
         </div>
       </section>
 
+      <section class="panel" id="animal-screen" aria-labelledby="animal-title" hidden>
+        <p class="eyebrow">First, choose in your head</p>
+        <h2 id="animal-title">Pick an animal—don't click it!</h2>
+        <p class="intro">Choose one name from this field guide and keep it secret. You’ll answer clues about the animal you picked.</p>
+        <ul class="animal-roster" aria-label="Animals to choose from">
+          <li>Eagle</li>
+          <li>Owl</li>
+          <li>Penguin</li>
+          <li>Butterfly</li>
+          <li>Bat</li>
+          <li>Shark</li>
+          <li>Octopus</li>
+          <li>Frog</li>
+          <li>Turtle</li>
+          <li>Dolphin</li>
+          <li>Crocodile</li>
+          <li>Snake</li>
+        </ul>
+        <div class="button-row">
+          <button class="button button-green button-large" id="animal-start-button" type="button">I have one—start!</button>
+        </div>
+      </section>
+
       <section class="panel game-panel" id="game-screen" aria-labelledby="game-title" hidden>
         <p class="eyebrow game-heading" id="game-title">Follow the clues</p>
-        <p class="hint" id="round-label">Your mystery animal is ready!</p>
-        <div class="progress" role="progressbar" aria-label="Key progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1">
+        <p class="hint" id="round-label">Answer for the animal you chose.</p>
+        <div class="progress" role="progressbar" aria-label="Key progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
         <div class="clue-box">
           <p class="clue-label">Question <span id="question-number">1</span></p>
           <h2 class="question" id="question-text"></h2>
-          <p class="hint">The animal’s name stays a mystery until the end.</p>
+          <p class="hint">Answer honestly for the animal you picked.</p>
         </div>
         <div class="drop-zone" id="drop-zone" aria-label="Answer box">Drop your answer here</div>
         <div class="answer-row" aria-label="Answer choices">
           <button class="answer answer-yes" type="button" draggable="true" data-answer="yes" aria-label="Answer yes">YES</button>
           <button class="answer answer-no" type="button" draggable="true" data-answer="no" aria-label="Answer no">NO</button>
         </div>
-        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
       </section>
 
       <section class="panel win-panel" id="win-screen" aria-labelledby="win-title" hidden>
@@ -396,39 +431,82 @@
     "use strict";
 
     const key = {
+      wings: {
+        question: "Does it have wings?",
+        yes: "feathers",
+        no: "fins_and_gills"
+      },
       feathers: {
         question: "Does it have feathers?",
         yes: "flight",
-        no: "fur_and_wings"
+        no: "six_legs"
       },
       flight: {
         question: "Can it fly?",
-        yes: "eagle",
+        yes: "facial_disk",
         no: "penguin"
       },
-      fur_and_wings: {
-        question: "Does it have fur and wings?",
-        yes: "bat",
+      facial_disk: {
+        question: "Does it have a round facial disk around its eyes?",
+        yes: "owl",
+        no: "eagle"
+      },
+      six_legs: {
+        question: "Does it have six legs?",
+        yes: "butterfly",
+        no: "bat"
+      },
+      fins_and_gills: {
+        question: "Does it have fins and gills?",
+        yes: "shark",
+        no: "eight_arms"
+      },
+      eight_arms: {
+        question: "Does it have eight arms?",
+        yes: "octopus",
         no: "moist_skin"
       },
       moist_skin: {
-        question: "Does it have moist skin and live both on land and in water?",
+        question: "Does it have moist skin?",
         yes: "frog",
-        no: "dolphin"
+        no: "hard_shell"
+      },
+      hard_shell: {
+        question: "Does it have a hard shell?",
+        yes: "turtle",
+        no: "flippers"
+      },
+      flippers: {
+        question: "Does it have flippers?",
+        yes: "dolphin",
+        no: "four_legs"
+      },
+      four_legs: {
+        question: "Does it have four legs?",
+        yes: "crocodile",
+        no: "snake"
       }
     };
 
     const animals = {
-      eagle: "An eagle is a feathered bird that can fly.",
+      eagle: "An eagle is a feathered bird that flies and does not have a facial disk.",
+      owl: "An owl is a feathered bird with a round facial disk around its eyes.",
       penguin: "A penguin is a feathered bird that cannot fly.",
+      butterfly: "A butterfly is an insect with six legs and wings.",
       bat: "A bat is a furry mammal with wings that can fly.",
-      dolphin: "A dolphin is a smooth-skinned mammal that swims in water.",
-      frog: "A frog has moist skin and can live on land and in water."
+      shark: "A shark is a fish with fins and gills.",
+      octopus: "An octopus is a sea animal with eight arms.",
+      frog: "A frog is an amphibian with moist skin.",
+      turtle: "A turtle is a reptile with a hard shell.",
+      dolphin: "A dolphin is a mammal with flippers that breathes air.",
+      crocodile: "A crocodile is a reptile with four legs and dry scales.",
+      snake: "A snake is a reptile with dry scales and no legs."
     };
-    const questionOrder = ["feathers", "flight", "fur_and_wings", "moist_skin"];
+    const maxQuestions = 7;
     const screens = {
       home: document.getElementById("home-screen"),
       how: document.getElementById("how-screen"),
+      animals: document.getElementById("animal-screen"),
       game: document.getElementById("game-screen"),
       win: document.getElementById("win-screen")
     };
@@ -437,7 +515,7 @@
     const dropZone = document.getElementById("drop-zone");
     const answerButtons = [...document.querySelectorAll("[data-answer]")];
     let node = "feathers";
-    let mysteryAnimal = "";
+    let questionsAsked = 0;
     let pointerAnswer = null;
     let activePointerId = null;
     let suppressClick = false;
@@ -448,48 +526,37 @@
       }
       navHome.hidden = name === "home";
       navHow.hidden = name === "how";
-      document.getElementById("feedback").textContent = "";
     }
 
     function startGame() {
-      node = "feathers";
-      mysteryAnimal = Object.keys(animals)[Math.floor(Math.random() * Object.keys(animals).length)];
+      node = "wings";
+      questionsAsked = 0;
       updateClue();
       showScreen("game");
       document.querySelector('[data-answer="yes"]').focus();
     }
 
-    function updateClue() {
-      const questionIndex = questionOrder.indexOf(node);
-      document.getElementById("question-text").textContent = key[node].question;
-      document.getElementById("question-number").textContent = String(questionIndex + 1);
-      document.getElementById("round-label").textContent = "Your mystery animal is ready!";
-      const progress = document.querySelector(".progress");
-      const completed = questionIndex + 1;
-      progress.setAttribute("aria-valuenow", String(completed));
-      document.getElementById("progress-fill").style.width = `${completed / questionOrder.length * 100}%`;
-      document.getElementById("feedback").textContent = "";
+    function showAnimalList() {
+      showScreen("animals");
     }
 
-    function containsAnimal(destination, animal) {
-      if (destination === animal) return true;
-      if (!key[destination]) return false;
-      return containsAnimal(key[destination].yes, animal) || containsAnimal(key[destination].no, animal);
+    function updateClue() {
+      document.getElementById("question-text").textContent = key[node].question;
+      document.getElementById("question-number").textContent = String(questionsAsked + 1);
+      document.getElementById("round-label").textContent = "Answer for the animal you chose.";
+      const progress = document.querySelector(".progress");
+      progress.setAttribute("aria-valuenow", String(questionsAsked));
+      document.getElementById("progress-fill").style.width = `${questionsAsked / maxQuestions * 100}%`;
     }
 
     function submitAnswer(choice) {
       if (screens.game.hidden) return;
-      const correct = containsAnimal(key[node][choice], mysteryAnimal);
-      if (!correct) {
-        document.getElementById("feedback").textContent = "Try again!";
-        return;
-      }
-
       const next = key[node][choice];
       if (animals[next]) {
         showWin(next);
       } else {
         node = next;
+        questionsAsked += 1;
         updateClue();
       }
     }
@@ -559,14 +626,15 @@
       }
     }
 
-    document.getElementById("start-button").addEventListener("click", startGame);
+    document.getElementById("start-button").addEventListener("click", showAnimalList);
     document.getElementById("home-how-button").addEventListener("click", () => showScreen("how"));
-    document.getElementById("how-start-button").addEventListener("click", startGame);
+    document.getElementById("how-start-button").addEventListener("click", showAnimalList);
     document.getElementById("how-back-button").addEventListener("click", () => showScreen("home"));
     document.getElementById("nav-how").addEventListener("click", () => showScreen("how"));
     document.getElementById("nav-home").addEventListener("click", () => showScreen("home"));
-    document.getElementById("play-again-button").addEventListener("click", startGame);
+    document.getElementById("play-again-button").addEventListener("click", showAnimalList);
     document.getElementById("win-home-button").addEventListener("click", () => showScreen("home"));
+    document.getElementById("animal-start-button").addEventListener("click", startGame);
 
     for (const button of answerButtons) {
       button.addEventListener("pointerdown", (event) => startPointerDrag(event, button));

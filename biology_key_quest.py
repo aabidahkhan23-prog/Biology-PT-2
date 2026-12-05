@@ -23,38 +23,79 @@ PALE_PINK = (255, 232, 237)
 PALE_GREEN = (224, 248, 232)
 PALE_YELLOW = (255, 244, 204)
 
-# Each answer either identifies an animal or points to the next clue.
+# Players choose an animal silently; each answer follows one branch of this key.
 KEY = {
+    "wings": {
+        "question": "Does it have wings?",
+        "yes": "feathers",
+        "no": "fins_and_gills",
+    },
     "feathers": {
         "question": "Does it have feathers?",
         "yes": "flight",
-        "no": "fur_and_wings",
+        "no": "six_legs",
     },
     "flight": {
         "question": "Can it fly?",
-        "yes": "eagle",
+        "yes": "facial_disk",
         "no": "penguin",
     },
-    "fur_and_wings": {
-        "question": "Does it have fur and wings?",
-        "yes": "bat",
+    "facial_disk": {
+        "question": "Does it have a round facial disk around its eyes?",
+        "yes": "owl",
+        "no": "eagle",
+    },
+    "six_legs": {
+        "question": "Does it have six legs?",
+        "yes": "butterfly",
+        "no": "bat",
+    },
+    "fins_and_gills": {
+        "question": "Does it have fins and gills?",
+        "yes": "shark",
+        "no": "eight_arms",
+    },
+    "eight_arms": {
+        "question": "Does it have eight arms?",
+        "yes": "octopus",
         "no": "moist_skin",
     },
     "moist_skin": {
-        "question": "Does it have moist skin and live both on land and in water?",
+        "question": "Does it have moist skin?",
         "yes": "frog",
-        "no": "dolphin",
+        "no": "hard_shell",
+    },
+    "hard_shell": {
+        "question": "Does it have a hard shell?",
+        "yes": "turtle",
+        "no": "flippers",
+    },
+    "flippers": {
+        "question": "Does it have flippers?",
+        "yes": "dolphin",
+        "no": "four_legs",
+    },
+    "four_legs": {
+        "question": "Does it have four legs?",
+        "yes": "crocodile",
+        "no": "snake",
     },
 }
 
 ANIMAL_NOTES = {
-    "eagle": "An eagle is a feathered bird that can fly.",
+    "eagle": "An eagle is a feathered bird that flies and does not have a facial disk.",
+    "owl": "An owl is a feathered bird with a round facial disk around its eyes.",
     "penguin": "A penguin is a feathered bird that cannot fly.",
+    "butterfly": "A butterfly is an insect with six legs and wings.",
     "bat": "A bat is a furry mammal with wings that can fly.",
-    "dolphin": "A dolphin is a smooth-skinned mammal that swims in water.",
-    "frog": "A frog has moist skin and can live on land and in water.",
+    "shark": "A shark is a fish with fins and gills.",
+    "octopus": "An octopus is a sea animal with eight arms.",
+    "frog": "A frog is an amphibian with moist skin.",
+    "turtle": "A turtle is a reptile with a hard shell.",
+    "dolphin": "A dolphin is a mammal with flippers that breathes air.",
+    "crocodile": "A crocodile is a reptile with four legs and dry scales.",
+    "snake": "A snake is a reptile with dry scales and no legs.",
 }
-
 
 def draw_text(surface, text, font, color, position, center=False):
     """Draw text at a top-left position, or centered on the given position."""
@@ -130,10 +171,9 @@ class BiologyKeyQuest:
         self.big_button_font = pygame.font.Font(None, 38)
 
         self.screen_name = "home"
-        self.node = "feathers"
+        self.node = "wings"
         self.animal = None
-        self.feedback = ""
-        self.feedback_until = 0
+        self.questions_asked = 0
         self.dragging = None
         self.drag_offset = (0, 0)
         self.answer_rects = {}
@@ -160,12 +200,15 @@ class BiologyKeyQuest:
         return False
 
     def start_game(self):
-        self.node = "feathers"
-        self.animal = random.choice(tuple(ANIMAL_NOTES))
-        self.feedback = ""
+        self.node = "wings"
+        self.animal = None
+        self.questions_asked = 0
         self.dragging = None
         self.reset_answer_blocks()
         self.screen_name = "game"
+
+    def show_animal_list(self):
+        self.screen_name = "choose"
 
     def reset_answer_blocks(self):
         self.answer_rects = {
@@ -177,39 +220,16 @@ class BiologyKeyQuest:
     def answer(self, choice):
         destination = KEY[self.node][choice]
         if destination in ANIMAL_NOTES:
-            self.feedback = ""
+            self.animal = destination
             self.screen_name = "won"
             self.confetti = make_confetti()
             return
         self.node = destination
-        self.feedback = ""
-
-    @staticmethod
-    def subtree_contains(node, animal):
-        for choice in ("yes", "no"):
-            destination = KEY[node][choice]
-            if destination == animal:
-                return True
-            if destination in KEY and BiologyKeyQuest.subtree_contains(destination, animal):
-                return True
-        return False
+        self.questions_asked += 1
 
     def check_answer(self, choice):
-        """Advance on a correct answer or keep the current clue available to retry."""
-        correct_choice = next(
-            route
-            for route in ("yes", "no")
-            if KEY[self.node][route] == self.animal
-            or (
-                KEY[self.node][route] in KEY
-                and self.subtree_contains(KEY[self.node][route], self.animal)
-            )
-        )
-        if choice == correct_choice:
-            self.answer(choice)
-        else:
-            self.feedback = "Try again!"
-            self.feedback_until = pygame.time.get_ticks() + 1800
+        """Follow the chosen yes/no branch to identify the animal in mind."""
+        self.answer(choice)
 
     def draw_background(self):
         self.screen.fill(CREAM)
@@ -233,7 +253,7 @@ class BiologyKeyQuest:
         )
         draw_text(
             self.screen,
-            "Follow the clues. Meet the animals!",
+            "Choose an animal in your head, then follow the clues!",
             self.body_font,
             INK,
             (WIDTH // 2, 304),
@@ -255,10 +275,9 @@ class BiologyKeyQuest:
 
         instructions = [
             "A dichotomous key uses two-choice questions to identify living things.",
-            "Read each clue and decide whether the answer is YES or NO.",
+            "Choose an animal from the roster and keep it secret. Do not click its name.",
             "Drag YES or NO into the answer box to follow the clue.",
-            "If your answer is wrong, you will see “Try again!” and can retry.",
-            "Keep following the key to reveal which animal you found!",
+            "Answer for your chosen animal to reveal it at the end.",
         ]
         y = 215
         for number, instruction in enumerate(instructions, start=1):
@@ -277,56 +296,76 @@ class BiologyKeyQuest:
         draw_button(self.screen, back_rect, "BACK HOME", self.button_font, PURPLE, mouse_position)
         self.how_buttons = {"home": back_rect}
 
-    def draw_mystery_animal(self, center):
-        """Draw a small, name-free picture with the features used by the key."""
-        x, y = center
-        if self.animal == "eagle":
-            pygame.draw.polygon(self.screen, (133, 86, 54), [(x - 12, y - 5), (x - 94, y - 49), (x - 62, y + 6), (x - 32, y + 20)])
-            pygame.draw.polygon(self.screen, (133, 86, 54), [(x + 8, y - 9), (x + 86, y - 47), (x + 56, y + 9), (x + 26, y + 20)])
-            pygame.draw.ellipse(self.screen, (133, 86, 54), (x - 39, y - 23, 78, 55))
-            pygame.draw.circle(self.screen, (245, 231, 199), (x + 27, y - 22), 24)
-            pygame.draw.polygon(self.screen, YELLOW, [(x + 43, y - 23), (x + 70, y - 14), (x + 44, y - 7)])
-            pygame.draw.line(self.screen, YELLOW, (x - 10, y + 27), (x - 10, y + 45), 5)
-            pygame.draw.line(self.screen, YELLOW, (x + 10, y + 27), (x + 10, y + 45), 5)
-        elif self.animal == "penguin":
-            pygame.draw.ellipse(self.screen, INK, (x - 40, y - 55, 80, 112))
-            pygame.draw.ellipse(self.screen, WHITE, (x - 27, y - 13, 54, 65))
-            pygame.draw.ellipse(self.screen, INK, (x - 26, y - 76, 52, 48))
-            pygame.draw.polygon(self.screen, YELLOW, [(x + 5, y - 52), (x + 33, y - 44), (x + 5, y - 37)])
-            pygame.draw.ellipse(self.screen, YELLOW, (x - 38, y + 45, 37, 13))
-            pygame.draw.ellipse(self.screen, YELLOW, (x + 1, y + 45, 37, 13))
-            pygame.draw.ellipse(self.screen, INK, (x - 60, y - 12, 30, 66))
-            pygame.draw.ellipse(self.screen, INK, (x + 30, y - 12, 30, 66))
-        elif self.animal == "bat":
-            wing = (106, 75, 160)
-            pygame.draw.polygon(self.screen, wing, [(x - 15, y - 5), (x - 100, y - 52), (x - 77, y + 27), (x - 48, y + 6), (x - 32, y + 37), (x - 11, y + 18)])
-            pygame.draw.polygon(self.screen, wing, [(x + 15, y - 5), (x + 100, y - 52), (x + 77, y + 27), (x + 48, y + 6), (x + 32, y + 37), (x + 11, y + 18)])
-            pygame.draw.ellipse(self.screen, INK, (x - 25, y - 31, 50, 67))
-            pygame.draw.polygon(self.screen, INK, [(x - 20, y - 20), (x - 28, y - 64), (x - 2, y - 31)])
-            pygame.draw.polygon(self.screen, INK, [(x + 20, y - 20), (x + 28, y - 64), (x + 2, y - 31)])
-            pygame.draw.circle(self.screen, PINK, (x - 10, y - 8), 3)
-            pygame.draw.circle(self.screen, PINK, (x + 10, y - 8), 3)
-        elif self.animal == "dolphin":
-            blue = (70, 155, 207)
-            pygame.draw.polygon(self.screen, blue, [(x - 93, y + 6), (x - 56, y - 25), (x + 37, y - 23), (x + 79, y - 4), (x + 48, y + 23), (x - 43, y + 31)])
-            pygame.draw.polygon(self.screen, blue, [(x + 66, y - 3), (x + 99, y - 30), (x + 91, y + 1), (x + 105, y + 22), (x + 70, y + 15)])
-            pygame.draw.polygon(self.screen, (47, 126, 177), [(x - 9, y - 17), (x + 13, y - 51), (x + 28, y - 14)])
-            pygame.draw.polygon(self.screen, (47, 126, 177), [(x - 9, y + 21), (x + 8, y + 51), (x + 25, y + 22)])
-            pygame.draw.circle(self.screen, INK, (x - 52, y - 8), 4)
-        else:
-            green = (91, 177, 105)
-            pygame.draw.ellipse(self.screen, green, (x - 48, y - 19, 96, 72))
-            pygame.draw.circle(self.screen, green, (x - 28, y - 28), 21)
-            pygame.draw.circle(self.screen, green, (x + 28, y - 28), 21)
-            pygame.draw.circle(self.screen, WHITE, (x - 28, y - 32), 10)
-            pygame.draw.circle(self.screen, WHITE, (x + 28, y - 32), 10)
-            pygame.draw.circle(self.screen, INK, (x - 28, y - 32), 4)
-            pygame.draw.circle(self.screen, INK, (x + 28, y - 32), 4)
-            pygame.draw.arc(self.screen, INK, (x - 19, y - 1, 38, 22), 3.4, 6.0, 3)
-            pygame.draw.line(self.screen, green, (x - 30, y + 32), (x - 68, y + 55), 12)
-            pygame.draw.line(self.screen, green, (x + 30, y + 32), (x + 68, y + 55), 12)
-            pygame.draw.line(self.screen, green, (x - 29, y + 3), (x - 66, y - 2), 11)
-            pygame.draw.line(self.screen, green, (x + 29, y + 3), (x + 66, y - 2), 11)
+    def draw_animal_list(self, mouse_position):
+        self.draw_background()
+        panel = pygame.Rect(80, 70, 840, 560)
+        pygame.draw.rect(self.screen, WHITE, panel, border_radius=32)
+        pygame.draw.rect(self.screen, GREEN, panel, width=5, border_radius=32)
+        draw_text(
+            self.screen,
+            "PICK ONE IN YOUR HEAD",
+            self.heading_font,
+            PURPLE,
+            (WIDTH // 2, 128),
+            center=True,
+        )
+        draw_text(
+            self.screen,
+            "Choose a name, but don't click it. Keep your animal secret!",
+            self.body_font,
+            INK,
+            (WIDTH // 2, 180),
+            center=True,
+        )
+
+        for index, name in enumerate(ANIMAL_NOTES):
+            column, row = divmod(index, 4)
+            x = 170 + column * 235
+            y = 250 + row * 53
+            pygame.draw.circle(self.screen, YELLOW, (x, y + 11), 9)
+            draw_text(self.screen, name.title(), self.body_font, INK, (x + 20, y))
+
+        start_rect = pygame.Rect(300, 505, 400, 68)
+        home_rect = pygame.Rect(20, 20, 115, 46)
+        draw_button(self.screen, start_rect, "I HAVE ONE - START!", self.button_font, GREEN, mouse_position)
+        draw_button(self.screen, home_rect, "HOME", self.small_font, BLUE, mouse_position)
+        self.choose_buttons = {"start": start_rect, "home": home_rect}
+
+    def draw_animal_list(self, mouse_position):
+        self.draw_background()
+        panel = pygame.Rect(80, 70, 840, 560)
+        pygame.draw.rect(self.screen, WHITE, panel, border_radius=32)
+        pygame.draw.rect(self.screen, GREEN, panel, width=5, border_radius=32)
+        draw_text(
+            self.screen,
+            "PICK ONE IN YOUR HEAD",
+            self.heading_font,
+            PURPLE,
+            (WIDTH // 2, 128),
+            center=True,
+        )
+        draw_text(
+            self.screen,
+            "Choose a name, but don't click it. Keep your animal secret!",
+            self.body_font,
+            INK,
+            (WIDTH // 2, 180),
+            center=True,
+        )
+
+        names = list(ANIMAL_NOTES)
+        for index, name in enumerate(names):
+            column, row = divmod(index, 4)
+            x = 170 + column * 235
+            y = 250 + row * 53
+            pygame.draw.circle(self.screen, YELLOW, (x, y + 11), 9)
+            draw_text(self.screen, name.title(), self.body_font, INK, (x + 20, y))
+
+        start_rect = pygame.Rect(300, 505, 400, 68)
+        home_rect = pygame.Rect(20, 20, 115, 46)
+        draw_button(self.screen, start_rect, "I HAVE ONE - START!", self.button_font, GREEN, mouse_position)
+        draw_button(self.screen, home_rect, "HOME", self.small_font, BLUE, mouse_position)
+        self.choose_buttons = {"start": start_rect, "home": home_rect}
 
     def draw_game(self, mouse_position):
         self.draw_background()
@@ -338,31 +377,33 @@ class BiologyKeyQuest:
         card = pygame.Rect(105, 125, 790, 282)
         pygame.draw.rect(self.screen, WHITE, card, border_radius=30)
         pygame.draw.rect(self.screen, PURPLE, card, width=5, border_radius=30)
-        portrait = pygame.Rect(137, 157, 230, 215)
-        pygame.draw.rect(self.screen, PALE_BLUE, portrait, border_radius=22)
-        pygame.draw.circle(self.screen, WHITE, (portrait.centerx, portrait.centery - 5), 86)
-        self.draw_mystery_animal((portrait.centerx, portrait.centery + 2))
         draw_text(
             self.screen,
-            "MYSTERY ANIMAL",
+            "ANSWER FOR YOUR CHOSEN ANIMAL",
             self.small_font,
             PURPLE,
-            (portrait.centerx, portrait.bottom + 8),
+            (WIDTH // 2, 174),
             center=True,
         )
-        draw_text(self.screen, "YOUR CLUE", self.small_font, PURPLE, (400, 164))
+        draw_text(
+            self.screen,
+            f"CLUE {self.questions_asked + 1}",
+            self.small_font,
+            PURPLE,
+            (150, 203),
+        )
         question = KEY[self.node]["question"]
         draw_wrapped_text(
             self.screen,
             question,
             self.heading_font,
             INK,
-            pygame.Rect(400, 210, 445, 142),
+            pygame.Rect(150, 242, 700, 100),
             line_gap=6,
         )
         draw_text(
             self.screen,
-            "The animal's name stays hidden until the end!",
+            "Answer honestly to discover the animal you picked.",
             self.small_font,
             PURPLE_DARK,
             (WIDTH // 2, 365),
@@ -385,18 +426,6 @@ class BiologyKeyQuest:
             draw_button(self.screen, rect, self.dragging.upper(), self.big_button_font,
                         GREEN if self.dragging == "yes" else PINK, mouse_position)
 
-        if self.feedback and pygame.time.get_ticks() < self.feedback_until:
-            draw_text(
-                self.screen,
-                self.feedback,
-                self.heading_font,
-                PINK,
-                (WIDTH // 2, 520),
-                center=True,
-            )
-        elif self.feedback:
-            self.feedback = ""
-
     def draw_won(self, mouse_position):
         self.draw_background()
         for piece in self.confetti:
@@ -416,10 +445,9 @@ class BiologyKeyQuest:
         pygame.draw.rect(self.screen, WHITE, panel, border_radius=34)
         pygame.draw.rect(self.screen, GREEN, panel, width=5, border_radius=34)
         draw_text(self.screen, "WOHHOOO!", self.title_font, PINK, (WIDTH // 2, 168), center=True)
-        draw_text(self.screen, "You followed the key!", self.heading_font, PURPLE, (WIDTH // 2, 232), center=True)
+        draw_text(self.screen, "You identified your animal!", self.heading_font, PURPLE, (WIDTH // 2, 232), center=True)
         animal_name = self.animal.upper()
-        animal_color = {"eagle": PURPLE, "penguin": BLUE, "bat": INK, "dolphin": BLUE, "frog": GREEN}[self.animal]
-        draw_text(self.screen, animal_name, self.title_font, animal_color, (WIDTH // 2, 328), center=True)
+        draw_text(self.screen, animal_name, self.title_font, PURPLE, (WIDTH // 2, 328), center=True)
         draw_wrapped_text(
             self.screen,
             ANIMAL_NOTES[self.animal],
@@ -429,7 +457,7 @@ class BiologyKeyQuest:
         )
         play_rect = pygame.Rect(255, 475, 220, 66)
         home_rect = pygame.Rect(525, 475, 220, 66)
-        draw_button(self.screen, play_rect, "PLAY AGAIN", self.button_font, GREEN, mouse_position)
+        draw_button(self.screen, play_rect, "CHOOSE ANIMAL", self.button_font, GREEN, mouse_position)
         draw_button(self.screen, home_rect, "HOME", self.button_font, BLUE, mouse_position)
         self.won_buttons = {"play": play_rect, "home": home_rect}
 
@@ -441,11 +469,16 @@ class BiologyKeyQuest:
             position = event.pos
             if self.screen_name == "home":
                 if self.home_buttons["start"].collidepoint(position):
-                    self.start_game()
+                    self.show_animal_list()
                 elif self.home_buttons["how"].collidepoint(position):
                     self.screen_name = "how"
             elif self.screen_name == "how":
                 if self.how_buttons["home"].collidepoint(position):
+                    self.screen_name = "home"
+            elif self.screen_name == "choose":
+                if self.choose_buttons["start"].collidepoint(position):
+                    self.start_game()
+                elif self.choose_buttons["home"].collidepoint(position):
                     self.screen_name = "home"
             elif self.screen_name == "game":
                 if self.game_home_rect.collidepoint(position):
@@ -460,7 +493,7 @@ class BiologyKeyQuest:
                             break
             elif self.screen_name == "won":
                 if self.won_buttons["play"].collidepoint(position):
-                    self.start_game()
+                    self.show_animal_list()
                 elif self.won_buttons["home"].collidepoint(position):
                     self.screen_name = "home"
             return True
@@ -496,6 +529,8 @@ class BiologyKeyQuest:
                 self.draw_home(mouse_position)
             elif self.screen_name == "how":
                 self.draw_how_to_play(mouse_position)
+            elif self.screen_name == "choose":
+                self.draw_animal_list(mouse_position)
             elif self.screen_name == "game":
                 self.draw_game(mouse_position)
             else:

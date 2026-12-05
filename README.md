@@ -2,6 +2,10 @@
 
 ## The Great Biology Key Quest
 
+Think of one of 12 animals in the field guide without clicking its name, then
+answer the yes/no clues to identify it with a dichotomous key. The browser and
+Pygame versions use the same animal roster and identification key.
+
 The browser version is configured to publish at
 [The Great Biology Key Quest](https://aabidahkhan23-prog.github.io/Biology-PT-2/)
 and works on desktop and mobile browsers with no installation needed. To
