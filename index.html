@@ -652,18 +652,22 @@
     let suppressClick = false;
     let musicContext = null;
     let musicGain = null;
-    let musicNoiseBuffer = null;
     let musicTimer = null;
     let musicEnabled = false;
 
     const musicMelody = [
-      74, 78, 81, 83, 81, 78, 76, 78,
-      79, 81, 83, 86, 83, 81, 79, 76,
-      78, 81, 83, 86, 88, 86, 83, 81,
-      79, 76, 78, 81, 78, 76, 74, null
+      84, null, 88, null, 91, null, 88, 86,
+      83, null, 86, null, 90, null, 86, 83,
+      81, null, 84, null, 88, null, 91, 88,
+      86, null, 84, null, 81, null, 79, null
     ];
-    const musicChords = [[50, 54, 57], [45, 49, 52], [47, 50, 54], [43, 47, 50]];
-    const musicArpeggio = [0, 1, 2, 1, 0, 1, 2, 1];
+    const musicChords = [
+      [48, 52, 55, 59, 62],
+      [43, 47, 50, 54, 57],
+      [45, 48, 52, 55, 59],
+      [41, 45, 48, 52, 55]
+    ];
+    const musicArpeggio = [0, 2, 4, 2, 1, 3, 2, 4];
 
     function updateMusicButton() {
       musicToggle.textContent = musicEnabled ? "Music: on" : "Enable music";
@@ -684,65 +688,66 @@
       oscillator.stop(startTime + duration + 0.02);
     }
 
-    function playMusicKick(startTime) {
+    function playMusicPad(frequency, startTime, duration, volume) {
       const oscillator = musicContext.createOscillator();
       const envelope = musicContext.createGain();
       oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(130, startTime);
-      oscillator.frequency.exponentialRampToValueAtTime(45, startTime + 0.16);
-      envelope.gain.setValueAtTime(0.42, startTime);
-      envelope.gain.exponentialRampToValueAtTime(0.001, startTime + 0.17);
+      oscillator.frequency.setValueAtTime(frequency, startTime);
+      envelope.gain.setValueAtTime(0.001, startTime);
+      envelope.gain.linearRampToValueAtTime(volume, startTime + 0.4);
+      envelope.gain.setValueAtTime(volume, startTime + duration - 0.3);
+      envelope.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
       oscillator.connect(envelope);
       envelope.connect(musicGain);
       oscillator.start(startTime);
-      oscillator.stop(startTime + 0.18);
+      oscillator.stop(startTime + duration + 0.02);
     }
 
-    function playMusicNoise(startTime, duration, volume, cutoff) {
-      const noise = musicContext.createBufferSource();
-      const filter = musicContext.createBiquadFilter();
+    function playMusicBubble(startTime) {
+      const oscillator = musicContext.createOscillator();
       const envelope = musicContext.createGain();
-      noise.buffer = musicNoiseBuffer;
-      noise.loop = true;
-      filter.type = "highpass";
-      filter.frequency.setValueAtTime(cutoff, startTime);
-      envelope.gain.setValueAtTime(volume, startTime);
-      envelope.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-      noise.connect(filter);
-      filter.connect(envelope);
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(520, startTime);
+      oscillator.frequency.exponentialRampToValueAtTime(1250, startTime + 0.2);
+      envelope.gain.setValueAtTime(0.001, startTime);
+      envelope.gain.exponentialRampToValueAtTime(0.1, startTime + 0.02);
+      envelope.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+      oscillator.connect(envelope);
       envelope.connect(musicGain);
-      noise.start(startTime);
-      noise.stop(startTime + duration + 0.01);
+      oscillator.start(startTime);
+      oscillator.stop(startTime + 0.24);
     }
 
     function scheduleMusicLoop() {
       if (!musicEnabled || !musicContext) return;
-      const tempo = 156;
+      const tempo = 96;
       const stepDuration = 60 / tempo / 2;
       const loopDuration = musicMelody.length * stepDuration;
       const startTime = musicContext.currentTime + 0.05;
+      const barDuration = stepDuration * 8;
+
+      musicChords.forEach((chord, bar) => {
+        const barStart = startTime + bar * barDuration;
+        chord.forEach((note, index) => {
+          playMusicPad(440 * 2 ** ((note - 69) / 12), barStart, barDuration, index === 4 ? 0.04 : 0.06);
+        });
+        playMusicPad(440 * 2 ** ((chord[0] - 12 - 69) / 12), barStart, barDuration, 0.045);
+      });
 
       musicMelody.forEach((note, step) => {
         const noteTime = startTime + step * stepDuration;
         const chord = musicChords[Math.floor(step / 8)];
         if (note !== null) {
-          playMusicTone(440 * 2 ** ((note - 69) / 12), noteTime, stepDuration * 0.82, 0.32, "sawtooth");
+          const frequency = 440 * 2 ** ((note - 69) / 12);
+          playMusicTone(frequency, noteTime, stepDuration * 0.9, 0.34, "sine");
+          playMusicTone(frequency * 2, noteTime, stepDuration * 0.55, 0.045, "sine");
         }
         const arpeggioNote = chord[musicArpeggio[step % 8]] + 12;
-        playMusicTone(440 * 2 ** ((arpeggioNote - 69) / 12), noteTime, stepDuration * 0.72, 0.1, "triangle");
         if (step % 2 === 0) {
-          const bassNote = chord[0] - 12;
-          playMusicTone(440 * 2 ** ((bassNote - 69) / 12), noteTime, stepDuration * 0.88, 0.2, "sine");
+          playMusicTone(440 * 2 ** ((arpeggioNote - 69) / 12), noteTime, stepDuration * 0.82, 0.12, "sine");
         }
-        const beatInBar = step % 8;
-        if (beatInBar === 0 || beatInBar === 4) {
-          playMusicKick(noteTime);
-        } else if (beatInBar === 2 || beatInBar === 6) {
-          playMusicTone(440 * 2 ** ((43 - 69) / 12), noteTime, 0.08, 0.14, "triangle");
-          playMusicNoise(noteTime, 0.09, 0.16, 1400);
-        }
-        if (step % 2 === 1) {
-          playMusicNoise(noteTime, 0.035, 0.055, 6000);
+        if (step % 8 === 6) {
+          playMusicBubble(noteTime);
         }
       });
 
@@ -761,19 +766,14 @@
         if (!musicContext) {
           musicContext = new AudioContext();
           musicGain = musicContext.createGain();
-          musicGain.gain.value = 0.28;
+          musicGain.gain.value = 0.3;
           musicGain.connect(musicContext.destination);
-          musicNoiseBuffer = musicContext.createBuffer(1, musicContext.sampleRate, musicContext.sampleRate);
-          const noiseSamples = musicNoiseBuffer.getChannelData(0);
-          for (let index = 0; index < noiseSamples.length; index += 1) {
-            noiseSamples[index] = Math.random() * 2 - 1;
-          }
         }
         await musicContext.resume();
         if (musicEnabled) return;
         musicEnabled = true;
         musicGain.gain.cancelScheduledValues(musicContext.currentTime);
-        musicGain.gain.setTargetAtTime(0.28, musicContext.currentTime, 0.08);
+        musicGain.gain.setTargetAtTime(0.3, musicContext.currentTime, 0.08);
         updateMusicButton();
         scheduleMusicLoop();
       } catch (error) {

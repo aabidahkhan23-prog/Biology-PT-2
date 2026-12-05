@@ -284,59 +284,56 @@ class BiologyKeyQuest:
                 sample_rate, sample_size, channels = mixer_settings
 
             melody = (
-                74, 78, 81, 83, 81, 78, 76, 78,
-                79, 81, 83, 86, 83, 81, 79, 76,
-                78, 81, 83, 86, 88, 86, 83, 81,
-                79, 76, 78, 81, 78, 76, 74, None,
+                84, None, 88, None, 91, None, 88, 86,
+                83, None, 86, None, 90, None, 86, 83,
+                81, None, 84, None, 88, None, 91, 88,
+                86, None, 84, None, 81, None, 79, None,
             )
-            chords = ((50, 54, 57), (45, 49, 52), (47, 50, 54), (43, 47, 50))
-            arpeggio = (0, 1, 2, 1, 0, 1, 2, 1)
-            tempo = 156
+            chords = (
+                (48, 52, 55, 59, 62),
+                (43, 47, 50, 54, 57),
+                (45, 48, 52, 55, 59),
+                (41, 45, 48, 52, 55),
+            )
+            arpeggio = (0, 2, 4, 2, 1, 3, 2, 4)
+            tempo = 96
             step_duration = 60 / tempo / 2
             samples_per_step = int(sample_rate * step_duration)
             audio = array("h")
 
             for step, note in enumerate(melody):
-                chord = chords[step // 8]
-                bass_note = chord[0] - 12
-                arpeggio_note = chord[arpeggio[step % 8]] + 12
-                beat_in_bar = step % 8
+                bar = step // 8
+                chord = chords[bar]
+                pad_frequencies = [440 * 2 ** ((tone - 69) / 12) for tone in chord]
+                bass_frequency = 440 * 2 ** ((chord[0] - 12 - 69) / 12)
+                arpeggio_frequency = 440 * 2 ** ((chord[arpeggio[step % 8]] + 12 - 69) / 12)
+                melody_frequency = 440 * 2 ** ((note - 69) / 12) if note is not None else None
+                bar_offset = (step % 8) * step_duration
                 for sample in range(samples_per_step):
                     time = sample / sample_rate
+                    bar_time = bar_offset + time
                     value = 0.0
-                    attack = min(1.0, time / 0.008)
-                    if note is not None:
-                        envelope = attack * math.exp(-2.2 * time / step_duration)
-                        frequency = 440 * 2 ** ((note - 69) / 12)
-                        phase = 2 * math.pi * frequency * time
-                        lead = math.sin(phase) + 0.3 * math.sin(2 * phase) + 0.12 * math.sin(3 * phase)
-                        value += 0.22 * envelope * lead / 1.42
+                    bar_envelope = min(
+                        1.0,
+                        bar_time / 0.05,
+                        (8 * step_duration - bar_time) / 0.05,
+                    )
+                    pad = sum(math.sin(2 * math.pi * frequency * bar_time) for frequency in pad_frequencies)
+                    value += 0.026 * bar_envelope * pad
+                    value += 0.055 * bar_envelope * math.sin(2 * math.pi * bass_frequency * bar_time)
 
-                    arpeggio_frequency = 440 * 2 ** ((arpeggio_note - 69) / 12)
-                    arpeggio_envelope = attack * math.exp(-5 * time / step_duration)
-                    value += 0.08 * arpeggio_envelope * math.sin(2 * math.pi * arpeggio_frequency * time)
+                    if melody_frequency is not None:
+                        envelope = min(1.0, time / 0.02) * math.exp(-2.5 * time / step_duration)
+                        phase = 2 * math.pi * melody_frequency * time
+                        bell = math.sin(phase) + 0.22 * math.sin(2 * phase)
+                        value += 0.19 * envelope * bell / 1.22
 
-                    if step % 2 == 0:
-                        bass_envelope = attack * math.exp(-4 * time / step_duration)
-                        frequency = 440 * 2 ** ((bass_note - 69) / 12)
-                        value += 0.14 * bass_envelope * math.sin(2 * math.pi * frequency * time)
+                    arpeggio_envelope = min(1.0, time / 0.015) * math.exp(-5 * time / step_duration)
+                    value += 0.045 * arpeggio_envelope * math.sin(2 * math.pi * arpeggio_frequency * time)
 
-                    if beat_in_bar in (0, 4) and time < 0.16:
-                        kick_phase = 2 * math.pi * (130 * time - 250 * time * time)
-                        value += 0.2 * math.exp(-time / 0.045) * math.sin(kick_phase)
-                    elif beat_in_bar in (2, 6):
-                        snare_envelope = math.exp(-time / 0.035)
-                        value += 0.06 * snare_envelope * (
-                            math.sin(2 * math.pi * 190 * time)
-                            + 0.4 * math.sin(2 * math.pi * 1250 * time)
-                        )
-
-                    if step % 2 == 1:
-                        hat_envelope = math.exp(-time / 0.025)
-                        value += 0.018 * hat_envelope * (
-                            math.sin(2 * math.pi * 4200 * time)
-                            + 0.5 * math.sin(2 * math.pi * 6100 * time)
-                        )
+                    if step % 8 == 6 and time < 0.22:
+                        bubble_phase = 2 * math.pi * (520 * time + 909 * time * time)
+                        value += 0.035 * math.exp(-time / 0.1) * math.sin(bubble_phase)
 
                     value = max(-1.0, min(1.0, value))
                     for _ in range(channels):
