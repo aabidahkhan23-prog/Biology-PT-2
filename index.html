@@ -390,6 +390,155 @@
       pointer-events: none;
     }
     @keyframes fall { to { transform: translateY(680px) rotate(760deg); } }
+
+    /* Decorative, glassy bubbles float behind the original game layout. */
+    .bubble-field {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -90px;
+      left: var(--bubble-x);
+      display: block;
+      width: var(--bubble-size);
+      aspect-ratio: 1;
+      border: 1px solid rgb(255 255 255 / 78%);
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 31% 23%, rgb(255 255 255 / 98%) 0 2%, rgb(255 255 255 / 68%) 4% 7%, transparent 17%),
+        radial-gradient(ellipse at 73% 76%, rgb(93 215 239 / 22%) 0 5%, transparent 33%),
+        radial-gradient(ellipse at 40% 36%, rgb(255 255 255 / 34%), rgb(192 251 255 / 18%) 30%, rgb(145 241 255 / 15%) 46%, rgb(141 229 219 / 12%) 67%, rgb(255 255 255 / 82%) 96%);
+      box-shadow:
+        inset -5px -7px 13px rgb(58 172 203 / 24%),
+        inset 2px 2px 8px rgb(255 255 255 / 84%),
+        inset 0 0 0 1px rgb(255 255 255 / 28%),
+        0 5px 16px rgb(61 177 198 / 14%);
+      opacity: 0;
+      animation: bubble-rise var(--bubble-duration) linear var(--bubble-delay) infinite;
+      will-change: transform, opacity;
+    }
+
+    .bubble::before {
+      position: absolute;
+      top: 17%;
+      left: 20%;
+      width: 58%;
+      height: 24%;
+      border-top: 1px solid rgb(255 255 255 / 88%);
+      border-radius: 50%;
+      content: "";
+      transform: rotate(-35deg);
+      box-shadow: 0 -2px 4px rgb(255 255 255 / 42%);
+    }
+
+    .bubble::after {
+      position: absolute;
+      right: 18%;
+      bottom: 18%;
+      width: 15%;
+      height: 8%;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 62%);
+      content: "";
+      filter: blur(1px);
+    }
+
+    @keyframes bubble-rise {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.78); }
+      12% { opacity: .66; }
+      38% { transform: translate3d(8px, -42vh, 0) rotate(5deg) scale(.91); }
+      68% { transform: translate3d(-6px, -78vh, 0) rotate(-4deg) scale(1); }
+      82% { opacity: .5; }
+      100% { opacity: 0; transform: translate3d(var(--bubble-drift), -115vh, 0) rotate(6deg) scale(1.08); }
+    }
+
+    .app { position: relative; z-index: 1; }
+
+    /* Quiet sky-and-leaf details add a little natural depth around the game. */
+    .nature-sheen {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 4% 56%, rgb(255 255 255 / 38%), transparent 28%),
+        radial-gradient(ellipse at 98% 76%, rgb(114 230 197 / 16%), transparent 25%);
+    }
+
+    .nature-leaf {
+      position: absolute;
+      width: clamp(84px, 13vw, 160px);
+      opacity: .19;
+      filter: drop-shadow(0 5px 12px rgb(43 137 112 / 12%));
+      animation: leaf-sway 8s ease-in-out infinite alternate;
+    }
+
+    .nature-leaf-left { left: -25px; top: 25%; transform: rotate(-22deg); }
+    .nature-leaf-right { right: -25px; bottom: 18%; transform: rotate(28deg) scaleX(-1); animation-delay: -3s; }
+
+    @keyframes leaf-sway {
+      from { margin-top: -5px; }
+      to { margin-top: 9px; }
+    }
+
+    .aero-fish {
+      position: fixed;
+      z-index: 0;
+      top: 42%;
+      left: clamp(5px, 2vw, 28px);
+      font-size: clamp(28px, 4vw, 46px);
+      opacity: .76;
+      filter: drop-shadow(0 5px 8px rgb(26 119 143 / 18%));
+      pointer-events: none;
+      animation: fish-float 5s ease-in-out infinite;
+    }
+
+    @keyframes fish-float {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-5deg); }
+      50% { transform: translate3d(9px, -12px, 0) rotate(4deg); }
+    }
+
+    .answer { position: relative; overflow: hidden; }
+    .answer-ripple {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgb(255 255 255 / 88%);
+      border-radius: 50%;
+      background: rgb(255 255 255 / 18%);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.2);
+      animation: answer-ripple .65s ease-out forwards;
+    }
+
+    @keyframes answer-ripple {
+      to { opacity: 0; transform: translate(-50%, -50%) scale(5.8); }
+    }
+
+    .win-panel { isolation: isolate; border-color: rgb(255 255 255 / 98%); background: linear-gradient(145deg, rgb(255 255 255 / 94%), rgb(222 250 255 / 84%) 52%, rgb(218 255 235 / 82%)); }
+    .win-panel::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(ellipse at 50% -12%, rgb(255 255 255 / 96%), transparent 58%), linear-gradient(120deg, transparent 28%, rgb(255 255 255 / 35%) 49%, transparent 68%);
+      content: "";
+      pointer-events: none;
+    }
+    .win-panel > :not(.confetti-piece) { position: relative; z-index: 1; }
+    .confetti-piece { z-index: 2; }
+
+    @media (max-width: 560px) {
+      .nature-leaf { width: 78px; opacity: .12; }
+      .aero-fish { top: auto; bottom: 10px; left: 5px; font-size: 28px; }
+    }
+
     .footer { padding: 18px 0 4px; color: #81869a; font-size: 12px; text-align: center; }
     [hidden] { display: none !important; }
 
@@ -413,10 +562,29 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .bubble { animation: none; opacity: .2; }
     }
   </style>
 </head>
 <body>
+  <div class="bubble-field" aria-hidden="true">
+    <span class="bubble" style="--bubble-x: 5%; --bubble-size: 42px; --bubble-duration: 20s; --bubble-delay: -11s; --bubble-drift: 22px;"></span>
+    <span class="bubble" style="--bubble-x: 13%; --bubble-size: 24px; --bubble-duration: 16s; --bubble-delay: -4s; --bubble-drift: -18px;"></span>
+    <span class="bubble" style="--bubble-x: 22%; --bubble-size: 58px; --bubble-duration: 24s; --bubble-delay: -17s; --bubble-drift: 30px;"></span>
+    <span class="bubble" style="--bubble-x: 32%; --bubble-size: 31px; --bubble-duration: 18s; --bubble-delay: -8s; --bubble-drift: -24px;"></span>
+    <span class="bubble" style="--bubble-x: 42%; --bubble-size: 20px; --bubble-duration: 15s; --bubble-delay: -2s; --bubble-drift: 15px;"></span>
+    <span class="bubble" style="--bubble-x: 51%; --bubble-size: 48px; --bubble-duration: 22s; --bubble-delay: -14s; --bubble-drift: -28px;"></span>
+    <span class="bubble" style="--bubble-x: 62%; --bubble-size: 27px; --bubble-duration: 17s; --bubble-delay: -6s; --bubble-drift: 20px;"></span>
+    <span class="bubble" style="--bubble-x: 71%; --bubble-size: 64px; --bubble-duration: 25s; --bubble-delay: -19s; --bubble-drift: -24px;"></span>
+    <span class="bubble" style="--bubble-x: 82%; --bubble-size: 34px; --bubble-duration: 19s; --bubble-delay: -9s; --bubble-drift: 26px;"></span>
+    <span class="bubble" style="--bubble-x: 91%; --bubble-size: 23px; --bubble-duration: 15s; --bubble-delay: -3s; --bubble-drift: -14px;"></span>
+    <span class="bubble" style="--bubble-x: 97%; --bubble-size: 50px; --bubble-duration: 23s; --bubble-delay: -16s; --bubble-drift: -30px;"></span>
+  </div>
+  <div class="nature-sheen" aria-hidden="true">
+    <svg class="nature-leaf nature-leaf-left" viewBox="0 0 160 180" aria-hidden="true"><path d="M18 160C40 112 70 72 133 22M48 113C19 109 12 85 20 65c24 2 39 17 38 37m21-43C79 38 87 17 105 8c17 15 18 34 4 48m-35 74c-2-28 15-44 40-49 12 22 7 42-15 55" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/><path d="M20 65c24 2 39 17 38 37C29 109 12 85 20 65Zm85-57c17 15 18 34 4 48-20-18-22-39-4-48Zm-31 122c-2-28 15-44 40-49 12 22 7 42-15 55Z" fill="#75d9a9" fill-opacity=".56"/></svg>
+    <svg class="nature-leaf nature-leaf-right" viewBox="0 0 160 180" aria-hidden="true"><path d="M18 160C40 112 70 72 133 22M48 113C19 109 12 85 20 65c24 2 39 17 38 37m21-43C79 38 87 17 105 8c17 15 18 34 4 48m-35 74c-2-28 15-44 40-49 12 22 7 42-15 55" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/><path d="M20 65c24 2 39 17 38 37C29 109 12 85 20 65Zm85-57c17 15 18 34 4 48-20-18-22-39-4-48Zm-31 122c-2-28 15-44 40-49 12 22 7 42-15 55Z" fill="#75d9a9" fill-opacity=".56"/></svg>
+  </div>
+  <span class="aero-fish" aria-hidden="true">🐠</span>
   <div class="app">
     <header class="topbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true">🔎</span><span>The Great Biology Key Quest</span></div>
@@ -801,6 +969,7 @@
 
     function startPointerDrag(event, button) {
       if (event.button !== 0 || screens.game.hidden) return;
+      makeAnswerRipple(button, event.clientX, event.clientY);
       pointerAnswer = button;
       activePointerId = event.pointerId;
       pointerDragActive = false;
@@ -810,6 +979,17 @@
       button.dataset.startX = String(event.clientX);
       button.dataset.startY = String(event.clientY);
       button.setPointerCapture(event.pointerId);
+    }
+
+    function makeAnswerRipple(button, clientX, clientY) {
+      const rect = button.getBoundingClientRect();
+      const ripple = document.createElement("span");
+      ripple.className = "answer-ripple";
+      ripple.setAttribute("aria-hidden", "true");
+      ripple.style.left = `${clientX - rect.left}px`;
+      ripple.style.top = `${clientY - rect.top}px`;
+      button.append(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
     }
 
     function movePointerDrag(event) {
@@ -874,12 +1054,18 @@
       button.addEventListener("pointermove", movePointerDrag);
       button.addEventListener("pointerup", endPointerDrag);
       button.addEventListener("pointercancel", endPointerDrag);
-      button.addEventListener("click", () => {
+      button.addEventListener("click", (event) => {
         if (suppressClick) {
           suppressClick = false;
           return;
         }
-        if (!pointerAnswer) submitAnswer(button.dataset.answer);
+        if (!pointerAnswer) {
+          if (event.detail === 0) {
+            const rect = button.getBoundingClientRect();
+            makeAnswerRipple(button, rect.left + rect.width / 2, rect.top + rect.height / 2);
+          }
+          submitAnswer(button.dataset.answer);
+        }
       });
     }
 
@@ -901,27 +1087,5 @@
       });
     }
   </script>
-<style>
-.bubble-field{position:fixed;z-index:0;inset:0;overflow:hidden;pointer-events:none}
-.bubble{position:absolute;bottom:-90px;left:var(--bubble-x);display:block;width:var(--bubble-size);aspect-ratio:1;border:1px solid rgb(255 255 255 / 78%);border-radius:50%;background:radial-gradient(ellipse at 31% 23%,rgb(255 255 255 / 98%) 0 2%,rgb(255 255 255 / 68%) 4% 7%,transparent 17%),radial-gradient(ellipse at 40% 36%,rgb(255 255 255 / 34%),rgb(145 241 255 / 15%) 34%,rgb(67 207 224 / 9%) 68%,rgb(255 255 255 / 78%) 96%);box-shadow:inset -4px -5px 10px rgb(58 172 203 / 20%),inset 2px 2px 8px rgb(255 255 255 / 84%),0 4px 14px rgb(61 177 198 / 10%);opacity:0;animation:bubble-rise var(--bubble-duration) linear var(--bubble-delay) infinite;will-change:transform,opacity}
-.bubble::before{position:absolute;top:17%;left:20%;width:58%;height:24%;border-top:1px solid rgb(255 255 255 / 88%);border-radius:50%;content:"";transform:rotate(-35deg)}
-.bubble::after{position:absolute;right:18%;bottom:18%;width:15%;height:8%;border-radius:50%;background:rgb(255 255 255 / 62%);content:"";filter:blur(1px)}
-@keyframes bubble-rise{0%{opacity:0;transform:translate3d(0,0,0) scale(.78)}12%{opacity:.62}78%{opacity:.48}100%{opacity:0;transform:translate3d(var(--bubble-drift),-115vh,0) scale(1.08)}}
-.app{position:relative;z-index:1}
-@media(prefers-reduced-motion:reduce){.bubble{animation:none;opacity:.2}}
-</style>
-<div class="bubble-field" aria-hidden="true">
-<span class="bubble" style="--bubble-x:5%;--bubble-size:42px;--bubble-duration:20s;--bubble-delay:-11s;--bubble-drift:22px"></span>
-<span class="bubble" style="--bubble-x:13%;--bubble-size:24px;--bubble-duration:16s;--bubble-delay:-4s;--bubble-drift:-18px"></span>
-<span class="bubble" style="--bubble-x:22%;--bubble-size:58px;--bubble-duration:24s;--bubble-delay:-17s;--bubble-drift:30px"></span>
-<span class="bubble" style="--bubble-x:32%;--bubble-size:31px;--bubble-duration:18s;--bubble-delay:-8s;--bubble-drift:-24px"></span>
-<span class="bubble" style="--bubble-x:42%;--bubble-size:20px;--bubble-duration:15s;--bubble-delay:-2s;--bubble-drift:15px"></span>
-<span class="bubble" style="--bubble-x:51%;--bubble-size:48px;--bubble-duration:22s;--bubble-delay:-14s;--bubble-drift:-28px"></span>
-<span class="bubble" style="--bubble-x:62%;--bubble-size:27px;--bubble-duration:17s;--bubble-delay:-6s;--bubble-drift:20px"></span>
-<span class="bubble" style="--bubble-x:71%;--bubble-size:64px;--bubble-duration:25s;--bubble-delay:-19s;--bubble-drift:-24px"></span>
-<span class="bubble" style="--bubble-x:82%;--bubble-size:34px;--bubble-duration:19s;--bubble-delay:-9s;--bubble-drift:26px"></span>
-<span class="bubble" style="--bubble-x:91%;--bubble-size:23px;--bubble-duration:15s;--bubble-delay:-3s;--bubble-drift:-14px"></span>
-<span class="bubble" style="--bubble-x:97%;--bubble-size:50px;--bubble-duration:23s;--bubble-delay:-16s;--bubble-drift:-30px"></span>
-</div>
 </body>
 </html>
