@@ -77,7 +77,7 @@
       font-size: 23px;
     }
 
-    .top-actions { display: flex; gap: 9px; }
+    .top-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
 
     .button {
       min-height: 46px;
@@ -365,6 +365,7 @@
     <header class="topbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true">🔎</span><span>The Great Biology Key Quest</span></div>
       <nav class="top-actions" aria-label="Game navigation">
+        <button class="button button-quiet" id="music-toggle" type="button" aria-pressed="false">Enable music</button>
         <button class="button button-quiet" id="nav-how" type="button">How to play</button>
         <button class="button button-quiet" id="nav-home" type="button" hidden>Home</button>
       </nav>
@@ -641,6 +642,7 @@
     };
     const navHome = document.getElementById("nav-home");
     const navHow = document.getElementById("nav-how");
+    const musicToggle = document.getElementById("music-toggle");
     const dropZone = document.getElementById("drop-zone");
     const answerButtons = [...document.querySelectorAll("[data-answer]")];
     let node = "feathers";
@@ -648,6 +650,96 @@
     let pointerAnswer = null;
     let activePointerId = null;
     let suppressClick = false;
+    let musicContext = null;
+    let musicGain = null;
+    let musicTimer = null;
+    let musicEnabled = false;
+
+    const musicMelody = [
+      72, null, 76, 79, 81, null, 79, 76,
+      74, null, 76, 79, 76, null, 74, null,
+      72, null, 76, 79, 84, null, 81, 79,
+      76, null, 74, 76, 72, null, null, null
+    ];
+
+    function updateMusicButton() {
+      musicToggle.textContent = musicEnabled ? "Music: on" : "Enable music";
+      musicToggle.setAttribute("aria-pressed", String(musicEnabled));
+    }
+
+    function playMusicTone(frequency, startTime, duration, volume, type) {
+      const oscillator = musicContext.createOscillator();
+      const envelope = musicContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, startTime);
+      envelope.gain.setValueAtTime(0.001, startTime);
+      envelope.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+      envelope.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      oscillator.connect(envelope);
+      envelope.connect(musicGain);
+      oscillator.start(startTime);
+      oscillator.stop(startTime + duration + 0.02);
+    }
+
+    function scheduleMusicLoop() {
+      if (!musicEnabled || !musicContext) return;
+      const tempo = 100;
+      const stepDuration = 60 / tempo / 2;
+      const loopDuration = musicMelody.length * stepDuration;
+      const startTime = musicContext.currentTime + 0.05;
+
+      musicMelody.forEach((note, step) => {
+        const noteTime = startTime + step * stepDuration;
+        if (note !== null) {
+          playMusicTone(440 * 2 ** ((note - 69) / 12), noteTime, stepDuration * 0.8, 0.38, "triangle");
+        }
+        if (step % 4 === 0) {
+          const bassNote = [48, 43, 45, 41][Math.floor(step / 8)];
+          playMusicTone(440 * 2 ** ((bassNote - 69) / 12), noteTime, stepDuration * 0.9, 0.24, "sine");
+        }
+      });
+
+      musicTimer = window.setTimeout(scheduleMusicLoop, loopDuration * 1000);
+    }
+
+    async function startMusic() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) {
+        musicToggle.textContent = "Music unavailable";
+        musicToggle.disabled = true;
+        return;
+      }
+
+      try {
+        if (!musicContext) {
+          musicContext = new AudioContext();
+          musicGain = musicContext.createGain();
+          musicGain.gain.value = 0.3;
+          musicGain.connect(musicContext.destination);
+        }
+        await musicContext.resume();
+        if (musicEnabled) return;
+        musicEnabled = true;
+        musicGain.gain.cancelScheduledValues(musicContext.currentTime);
+        musicGain.gain.setTargetAtTime(0.3, musicContext.currentTime, 0.08);
+        updateMusicButton();
+        scheduleMusicLoop();
+      } catch (error) {
+        console.warn("Background music could not be started:", error);
+        musicToggle.textContent = "Music unavailable";
+      }
+    }
+
+    function stopMusic() {
+      musicEnabled = false;
+      window.clearTimeout(musicTimer);
+      musicTimer = null;
+      if (musicContext && musicGain) {
+        musicGain.gain.cancelScheduledValues(musicContext.currentTime);
+        musicGain.gain.setTargetAtTime(0, musicContext.currentTime, 0.05);
+      }
+      updateMusicButton();
+    }
 
     function showScreen(name) {
       for (const [screenName, element] of Object.entries(screens)) {
@@ -766,12 +858,22 @@
       }
     }
 
-    document.getElementById("start-button").addEventListener("click", showAnimalList);
+    document.getElementById("start-button").addEventListener("click", () => {
+      showAnimalList();
+      startMusic();
+    });
     document.getElementById("home-how-button").addEventListener("click", () => showScreen("how"));
-    document.getElementById("how-start-button").addEventListener("click", showAnimalList);
+    document.getElementById("how-start-button").addEventListener("click", () => {
+      showAnimalList();
+      startMusic();
+    });
     document.getElementById("how-back-button").addEventListener("click", () => showScreen("home"));
     document.getElementById("nav-how").addEventListener("click", () => showScreen("how"));
     document.getElementById("nav-home").addEventListener("click", () => showScreen("home"));
+    musicToggle.addEventListener("click", () => {
+      if (musicEnabled) stopMusic();
+      else startMusic();
+    });
     document.getElementById("play-again-button").addEventListener("click", showAnimalList);
     document.getElementById("win-home-button").addEventListener("click", () => showScreen("home"));
     document.getElementById("animal-start-button").addEventListener("click", startGame);

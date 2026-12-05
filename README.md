@@ -14,6 +14,8 @@ activate the link, open the repository's
 and select **GitHub Actions** as the build and deployment source. Then rerun
 the **Deploy biology key quest** workflow from the Actions tab if it does not
 start automatically.
+In the browser game, music starts after you press **Start the quest**; use the
+header's **Music: on** button to mute it.
 
 The project also includes a Pygame version in `biology_key_quest.py`.
 
@@ -40,5 +42,6 @@ The project also includes a Pygame version in `biology_key_quest.py`.
    ```
 
 On Windows, use `py -m pip install pygame` and `py biology_key_quest.py`.
-Background music is optional: place `funky_music.ogg`, `funky_music.mp3`, or
-`funky_music.wav` next to the Python file to enable it.
+The game plays an original built-in background loop by default. To use your own
+track instead, place `funky_music.ogg`, `funky_music.mp3`, or `funky_music.wav`
+next to the Python file.

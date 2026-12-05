@@ -1,6 +1,8 @@
 """The Great Biology Key Quest: a playful dichotomous-key game."""
 
+import math
 import random
+from array import array
 from pathlib import Path
 
 import pygame
@@ -252,9 +254,8 @@ class BiologyKeyQuest:
         self.load_music()
         self.reset_answer_blocks()
 
-    @staticmethod
-    def load_music():
-        """Start a local optional soundtrack, leaving the game playable without one."""
+    def load_music(self):
+        """Start local music when available, otherwise play an original built-in loop."""
         for filename in ("funky_music.ogg", "funky_music.mp3", "funky_music.wav"):
             path = Path(__file__).resolve().parent / filename
             if not path.is_file():
@@ -267,8 +268,57 @@ class BiologyKeyQuest:
                 return True
             except pygame.error as error:
                 print(f"Optional music could not be played: {error}")
-                return False
-        return False
+        try:
+            if pygame.mixer.get_init() is None:
+                pygame.mixer.init(frequency=22050, size=-16, channels=2)
+            mixer_settings = pygame.mixer.get_init()
+            if mixer_settings is None:
+                raise pygame.error("The audio mixer did not initialize.")
+            sample_rate, sample_size, channels = mixer_settings
+            if sample_size != -16:
+                pygame.mixer.quit()
+                pygame.mixer.init(frequency=22050, size=-16, channels=2)
+                mixer_settings = pygame.mixer.get_init()
+                if mixer_settings is None:
+                    raise pygame.error("The audio mixer did not initialize.")
+                sample_rate, sample_size, channels = mixer_settings
+
+            melody = (
+                72, None, 76, 79, 81, None, 79, 76,
+                74, None, 76, 79, 76, None, 74, None,
+                72, None, 76, 79, 84, None, 81, 79,
+                76, None, 74, 76, 72, None, None, None,
+            )
+            tempo = 100
+            step_duration = 60 / tempo / 2
+            samples_per_step = int(sample_rate * step_duration)
+            audio = array("h")
+
+            for step, note in enumerate(melody):
+                bass_note = (48, 43, 45, 41)[step // 8]
+                for sample in range(samples_per_step):
+                    time = sample / sample_rate
+                    value = 0.0
+                    if note is not None:
+                        envelope = math.exp(-7 * time / step_duration)
+                        frequency = 440 * 2 ** ((note - 69) / 12)
+                        value += 0.28 * envelope * math.sin(2 * math.pi * frequency * time)
+                    if step % 4 == 0:
+                        bass_envelope = math.exp(-9 * time / step_duration)
+                        frequency = 440 * 2 ** ((bass_note - 69) / 12)
+                        value += 0.16 * bass_envelope * math.sin(2 * math.pi * frequency * time)
+                    value = max(-1.0, min(1.0, value))
+                    for _ in range(channels):
+                        audio.append(int(value * 32767))
+
+            sound = pygame.mixer.Sound(buffer=audio.tobytes())
+            sound.set_volume(0.3)
+            self._background_sound = sound
+            self._background_channel = sound.play(loops=-1)
+            return True
+        except pygame.error as error:
+            print(f"Built-in background music could not be played: {error}")
+            return False
 
     def start_game(self):
         self.node = "feathers"
