@@ -901,5 +901,27 @@
       });
     }
   </script>
+<style>
+.bubble-field{position:fixed;z-index:0;inset:0;overflow:hidden;pointer-events:none}
+.bubble{position:absolute;bottom:-90px;left:var(--bubble-x);display:block;width:var(--bubble-size);aspect-ratio:1;border:1px solid rgb(255 255 255 / 78%);border-radius:50%;background:radial-gradient(ellipse at 31% 23%,rgb(255 255 255 / 98%) 0 2%,rgb(255 255 255 / 68%) 4% 7%,transparent 17%),radial-gradient(ellipse at 40% 36%,rgb(255 255 255 / 34%),rgb(145 241 255 / 15%) 34%,rgb(67 207 224 / 9%) 68%,rgb(255 255 255 / 78%) 96%);box-shadow:inset -4px -5px 10px rgb(58 172 203 / 20%),inset 2px 2px 8px rgb(255 255 255 / 84%),0 4px 14px rgb(61 177 198 / 10%);opacity:0;animation:bubble-rise var(--bubble-duration) linear var(--bubble-delay) infinite;will-change:transform,opacity}
+.bubble::before{position:absolute;top:17%;left:20%;width:58%;height:24%;border-top:1px solid rgb(255 255 255 / 88%);border-radius:50%;content:"";transform:rotate(-35deg)}
+.bubble::after{position:absolute;right:18%;bottom:18%;width:15%;height:8%;border-radius:50%;background:rgb(255 255 255 / 62%);content:"";filter:blur(1px)}
+@keyframes bubble-rise{0%{opacity:0;transform:translate3d(0,0,0) scale(.78)}12%{opacity:.62}78%{opacity:.48}100%{opacity:0;transform:translate3d(var(--bubble-drift),-115vh,0) scale(1.08)}}
+.app{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.bubble{animation:none;opacity:.2}}
+</style>
+<div class="bubble-field" aria-hidden="true">
+<span class="bubble" style="--bubble-x:5%;--bubble-size:42px;--bubble-duration:20s;--bubble-delay:-11s;--bubble-drift:22px"></span>
+<span class="bubble" style="--bubble-x:13%;--bubble-size:24px;--bubble-duration:16s;--bubble-delay:-4s;--bubble-drift:-18px"></span>
+<span class="bubble" style="--bubble-x:22%;--bubble-size:58px;--bubble-duration:24s;--bubble-delay:-17s;--bubble-drift:30px"></span>
+<span class="bubble" style="--bubble-x:32%;--bubble-size:31px;--bubble-duration:18s;--bubble-delay:-8s;--bubble-drift:-24px"></span>
+<span class="bubble" style="--bubble-x:42%;--bubble-size:20px;--bubble-duration:15s;--bubble-delay:-2s;--bubble-drift:15px"></span>
+<span class="bubble" style="--bubble-x:51%;--bubble-size:48px;--bubble-duration:22s;--bubble-delay:-14s;--bubble-drift:-28px"></span>
+<span class="bubble" style="--bubble-x:62%;--bubble-size:27px;--bubble-duration:17s;--bubble-delay:-6s;--bubble-drift:20px"></span>
+<span class="bubble" style="--bubble-x:71%;--bubble-size:64px;--bubble-duration:25s;--bubble-delay:-19s;--bubble-drift:-24px"></span>
+<span class="bubble" style="--bubble-x:82%;--bubble-size:34px;--bubble-duration:19s;--bubble-delay:-9s;--bubble-drift:26px"></span>
+<span class="bubble" style="--bubble-x:91%;--bubble-size:23px;--bubble-duration:15s;--bubble-delay:-3s;--bubble-drift:-14px"></span>
+<span class="bubble" style="--bubble-x:97%;--bubble-size:50px;--bubble-duration:23s;--bubble-delay:-16s;--bubble-drift:-30px"></span>
+</div>
 </body>
 </html>
