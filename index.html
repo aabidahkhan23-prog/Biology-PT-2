@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9e8">
+  <meta name="description" content="Follow the clues and identify animals in The Great Biology Key Quest.">
+  <title>The Great Biology Key Quest</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #26304d;
+      --muted: #65708b;
+      --purple: #7152be;
+      --pink: #f67091;
+      --blue: #53abe0;
+      --yellow: #ffcd57;
+      --green: #53b584;
+      --cream: #fff9e8;
+      --card: #ffffff;
+      --shadow: 0 18px 55px rgb(65 53 113 / 12%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 12%, #ffedaf 0 40px, transparent 41px),
+        radial-gradient(circle at 93% 18%, #dff3ff 0 58px, transparent 59px),
+        radial-gradient(circle at 8% 88%, #e1f6e8 0 34px, transparent 35px),
+        var(--cream);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(100% - 32px, 1040px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 22px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--purple);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: .075em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 2px solid #e6dcff;
+      border-radius: 15px;
+      background: white;
+      font-size: 23px;
+    }
+
+    .top-actions { display: flex; gap: 9px; }
+
+    .button {
+      min-height: 46px;
+      padding: 0 20px;
+      border: 2px solid transparent;
+      border-radius: 15px;
+      color: white;
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+    }
+
+    .button:hover { filter: brightness(1.06); transform: translateY(-2px); }
+    .button:active { transform: translateY(1px); }
+    .button:focus-visible, .answer:focus-visible { outline: 4px solid #ffcd57; outline-offset: 3px; }
+    .button-purple { background: var(--purple); }
+    .button-blue { background: var(--blue); }
+    .button-green { background: var(--green); }
+    .button-quiet {
+      border-color: #e8e3f4;
+      color: var(--ink);
+      background: white;
+    }
+
+    main { flex: 1; display: grid; place-items: center; }
+
+    .panel {
+      width: 100%;
+      max-width: 800px;
+      padding: clamp(24px, 6vw, 58px);
+      border: 1px solid rgb(113 82 190 / 10%);
+      border-radius: 34px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--purple);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      max-width: 700px;
+      margin: 0 auto 15px;
+      font-size: clamp(36px, 7vw, 66px);
+      line-height: 1.02;
+      letter-spacing: -.045em;
+    }
+
+    h2 {
+      margin-bottom: 14px;
+      font-size: clamp(27px, 5vw, 42px);
+      line-height: 1.12;
+      letter-spacing: -.025em;
+    }
+
+    .intro {
+      max-width: 560px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .hero-sticker {
+      display: grid;
+      width: 106px;
+      height: 106px;
+      margin: 0 auto 25px;
+      place-items: center;
+      border: 8px solid #fff3cc;
+      border-radius: 34px;
+      background: #ffda7d;
+      font-size: 54px;
+      transform: rotate(-5deg);
+    }
+
+    .button-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 13px; }
+    .button-large { min-width: 190px; min-height: 58px; font-size: 17px; }
+
+    .how-list {
+      display: grid;
+      gap: 15px;
+      max-width: 580px;
+      margin: 29px auto 32px;
+      padding: 0;
+      list-style: none;
+      text-align: left;
+    }
+
+    .how-list li {
+      display: grid;
+      grid-template-columns: 39px 1fr;
+      align-items: start;
+      gap: 13px;
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .step {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 13px;
+      background: #fff2c9;
+      font-weight: 900;
+    }
+
+    .game-panel { padding: clamp(20px, 4vw, 40px); }
+    .game-heading { margin-bottom: 7px; color: var(--purple); }
+    .progress {
+      width: min(100%, 430px);
+      height: 9px;
+      margin: 17px auto 30px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eeeaf6;
+    }
+    .progress-fill {
+      width: 25%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      transition: width .35s ease;
+    }
+
+    .clue-box {
+      max-width: 650px;
+      margin: 0 auto 24px;
+      padding: 24px clamp(18px, 4vw, 36px);
+      border: 2px solid #e8e0fb;
+      border-radius: 24px;
+      background: #faf8ff;
+    }
+
+    .clue-label {
+      margin-bottom: 9px;
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .question { margin: 0; font-size: clamp(25px, 4.5vw, 39px); line-height: 1.2; }
+    .hint { margin: 13px 0 0; color: var(--muted); font-size: 15px; }
+
+    .drop-zone {
+      display: grid;
+      min-height: 76px;
+      max-width: 430px;
+      margin: 0 auto 20px;
+      padding: 13px 18px;
+      place-items: center;
+      border: 2px dashed #e2bf56;
+      border-radius: 18px;
+      background: #fff9e5;
+      color: #80621a;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .045em;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+
+    .drop-zone.is-over {
+      border-color: var(--green);
+      background: #e5f7ec;
+      transform: scale(1.02);
+    }
+
+    .answer-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; }
+    .answer {
+      width: min(190px, 42vw);
+      min-height: 66px;
+      border: 3px solid white;
+      border-radius: 20px;
+      box-shadow: 0 8px 18px rgb(38 48 77 / 12%);
+      color: white;
+      cursor: grab;
+      font-size: 23px;
+      font-weight: 1000;
+      touch-action: none;
+      user-select: none;
+    }
+    .answer:active { cursor: grabbing; }
+    .answer-yes { background: var(--green); }
+    .answer-no { background: var(--pink); }
+    .answer.is-dragging { position: fixed; z-index: 4; pointer-events: none; transform: scale(1.06); }
+
+    .feedback {
+      min-height: 32px;
+      margin: 16px 0 0;
+      color: #c64062;
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .win-panel { position: relative; overflow: hidden; }
+    .win-emoji { margin: 6px 0 12px; font-size: 65px; }
+    .win-title { color: var(--pink); }
+    .animal-name { margin: 14px 0; color: var(--purple); font-size: clamp(36px, 8vw, 62px); font-weight: 1000; }
+    .animal-note { max-width: 500px; margin: 0 auto 28px; color: var(--muted); font-size: 19px; line-height: 1.55; }
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      animation: fall 2.8s linear forwards;
+      pointer-events: none;
+    }
+    @keyframes fall { to { transform: translateY(680px) rotate(760deg); } }
+    .footer { padding: 18px 0 4px; color: #81869a; font-size: 12px; text-align: center; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 560px) {
+      .app { width: min(100% - 22px, 1040px); padding-top: 13px; }
+      .topbar { align-items: flex-start; }
+      .brand { max-width: 195px; font-size: 12px; line-height: 1.35; }
+      .brand-mark { flex: 0 0 38px; width: 38px; height: 38px; }
+      .top-actions { gap: 6px; }
+      .top-actions .button { min-height: 40px; padding: 0 12px; font-size: 13px; }
+      .panel { border-radius: 25px; }
+      .game-panel { padding: 22px 15px; }
+      .answer-row { gap: 10px; }
+      .answer { min-height: 60px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🔎</span><span>The Great Biology Key Quest</span></div>
+      <nav class="top-actions" aria-label="Game navigation">
+        <button class="button button-quiet" id="nav-how" type="button">How to play</button>
+        <button class="button button-quiet" id="nav-home" type="button" hidden>Home</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="panel" id="home-screen" aria-labelledby="home-title">
+        <div class="hero-sticker" aria-hidden="true">🧭</div>
+        <p class="eyebrow">A curious little creature is waiting</p>
+        <h1 id="home-title">The Great Biology Key Quest</h1>
+        <p class="intro">Follow the clues, make your choices, and discover which animal is hiding at the end of the key!</p>
+        <div class="button-row">
+          <button class="button button-green button-large" id="start-button" type="button">Start the quest</button>
+          <button class="button button-blue button-large" id="home-how-button" type="button">How to play</button>
+        </div>
+      </section>
+
+      <section class="panel" id="how-screen" aria-labelledby="how-title" hidden>
+        <p class="eyebrow">Your field guide</p>
+        <h2 id="how-title">How to play</h2>
+        <p class="intro">A dichotomous key helps identify living things by asking a series of two-choice questions.</p>
+        <ol class="how-list">
+          <li><span class="step">1</span><span>Read the clue and look for the feature it describes.</span></li>
+          <li><span class="step">2</span><span>Drag <strong>YES</strong> or <strong>NO</strong> into the answer box. You can also tap an answer.</span></li>
+          <li><span class="step">3</span><span>Follow the next clue. If you get one wrong, try again!</span></li>
+          <li><span class="step">4</span><span>Reach the end of the key to reveal your mystery animal.</span></li>
+        </ol>
+        <div class="button-row">
+          <button class="button button-purple button-large" id="how-back-button" type="button">Back home</button>
+          <button class="button button-green button-large" id="how-start-button" type="button">Start the quest</button>
+        </div>
+      </section>
+
+      <section class="panel game-panel" id="game-screen" aria-labelledby="game-title" hidden>
+        <p class="eyebrow game-heading" id="game-title">Follow the clues</p>
+        <p class="hint" id="round-label">Your mystery animal is ready!</p>
+        <div class="progress" role="progressbar" aria-label="Key progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="clue-box">
+          <p class="clue-label">Question <span id="question-number">1</span></p>
+          <h2 class="question" id="question-text"></h2>
+          <p class="hint">The animal’s name stays a mystery until the end.</p>
+        </div>
+        <div class="drop-zone" id="drop-zone" aria-label="Answer box">Drop your answer here</div>
+        <div class="answer-row" aria-label="Answer choices">
+          <button class="answer answer-yes" type="button" draggable="true" data-answer="yes" aria-label="Answer yes">YES</button>
+          <button class="answer answer-no" type="button" draggable="true" data-answer="no" aria-label="Answer no">NO</button>
+        </div>
+        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel win-panel" id="win-screen" aria-labelledby="win-title" hidden>
+        <div class="win-emoji" aria-hidden="true">🎉</div>
+        <p class="eyebrow">You followed the key!</p>
+        <h2 class="win-title" id="win-title">WOHHOOO!</h2>
+        <p class="animal-name" id="animal-name"></p>
+        <p class="animal-note" id="animal-note"></p>
+        <div class="button-row">
+          <button class="button button-green button-large" id="play-again-button" type="button">Play again</button>
+          <button class="button button-blue button-large" id="win-home-button" type="button">Home</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">Observe carefully. Every clue leads somewhere!</footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    const key = {
+      feathers: {
+        question: "Does it have feathers?",
+        yes: "flight",
+        no: "fur_and_wings"
+      },
+      flight: {
+        question: "Can it fly?",
+        yes: "eagle",
+        no: "penguin"
+      },
+      fur_and_wings: {
+        question: "Does it have fur and wings?",
+        yes: "bat",
+        no: "moist_skin"
+      },
+      moist_skin: {
+        question: "Does it have moist skin and live both on land and in water?",
+        yes: "frog",
+        no: "dolphin"
+      }
+    };
+
+    const animals = {
+      eagle: "An eagle is a feathered bird that can fly.",
+      penguin: "A penguin is a feathered bird that cannot fly.",
+      bat: "A bat is a furry mammal with wings that can fly.",
+      dolphin: "A dolphin is a smooth-skinned mammal that swims in water.",
+      frog: "A frog has moist skin and can live on land and in water."
+    };
+    const questionOrder = ["feathers", "flight", "fur_and_wings", "moist_skin"];
+    const screens = {
+      home: document.getElementById("home-screen"),
+      how: document.getElementById("how-screen"),
+      game: document.getElementById("game-screen"),
+      win: document.getElementById("win-screen")
+    };
+    const navHome = document.getElementById("nav-home");
+    const navHow = document.getElementById("nav-how");
+    const dropZone = document.getElementById("drop-zone");
+    const answerButtons = [...document.querySelectorAll("[data-answer]")];
+    let node = "feathers";
+    let mysteryAnimal = "";
+    let pointerAnswer = null;
+    let activePointerId = null;
+    let suppressClick = false;
+
+    function showScreen(name) {
+      for (const [screenName, element] of Object.entries(screens)) {
+        element.hidden = screenName !== name;
+      }
+      navHome.hidden = name === "home";
+      navHow.hidden = name === "how";
+      document.getElementById("feedback").textContent = "";
+    }
+
+    function startGame() {
+      node = "feathers";
+      mysteryAnimal = Object.keys(animals)[Math.floor(Math.random() * Object.keys(animals).length)];
+      updateClue();
+      showScreen("game");
+      document.querySelector('[data-answer="yes"]').focus();
+    }
+
+    function updateClue() {
+      const questionIndex = questionOrder.indexOf(node);
+      document.getElementById("question-text").textContent = key[node].question;
+      document.getElementById("question-number").textContent = String(questionIndex + 1);
+      document.getElementById("round-label").textContent = "Your mystery animal is ready!";
+      const progress = document.querySelector(".progress");
+      const completed = questionIndex + 1;
+      progress.setAttribute("aria-valuenow", String(completed));
+      document.getElementById("progress-fill").style.width = `${completed / questionOrder.length * 100}%`;
+      document.getElementById("feedback").textContent = "";
+    }
+
+    function containsAnimal(destination, animal) {
+      if (destination === animal) return true;
+      if (!key[destination]) return false;
+      return containsAnimal(key[destination].yes, animal) || containsAnimal(key[destination].no, animal);
+    }
+
+    function submitAnswer(choice) {
+      if (screens.game.hidden) return;
+      const correct = containsAnimal(key[node][choice], mysteryAnimal);
+      if (!correct) {
+        document.getElementById("feedback").textContent = "Try again!";
+        return;
+      }
+
+      const next = key[node][choice];
+      if (animals[next]) {
+        showWin(next);
+      } else {
+        node = next;
+        updateClue();
+      }
+    }
+
+    function showWin(animal) {
+      document.getElementById("animal-name").textContent = animal.toUpperCase();
+      document.getElementById("animal-note").textContent = animals[animal];
+      showScreen("win");
+      makeConfetti();
+    }
+
+    function makeConfetti() {
+      const panel = screens.win;
+      const colors = ["#f67091", "#53abe0", "#ffcd57", "#53b584", "#7152be", "#ff9942"];
+      for (let i = 0; i < 75; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.setAttribute("aria-hidden", "true");
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = `${Math.random() * 1.4}s`;
+        piece.style.animationDuration = `${2 + Math.random() * 1.8}s`;
+        panel.append(piece);
+        piece.addEventListener("animationend", () => piece.remove(), { once: true });
+      }
+    }
+
+    function startPointerDrag(event, button) {
+      if (event.button !== 0 || screens.game.hidden) return;
+      event.preventDefault();
+      pointerAnswer = button;
+      activePointerId = event.pointerId;
+      const rect = button.getBoundingClientRect();
+      button.dataset.offsetX = String(event.clientX - rect.left);
+      button.dataset.offsetY = String(event.clientY - rect.top);
+      button.classList.add("is-dragging");
+      button.setPointerCapture(event.pointerId);
+      movePointerDrag(event);
+    }
+
+    function movePointerDrag(event) {
+      if (!pointerAnswer || event.pointerId !== activePointerId) return;
+      pointerAnswer.style.left = `${event.clientX - Number(pointerAnswer.dataset.offsetX)}px`;
+      pointerAnswer.style.top = `${event.clientY - Number(pointerAnswer.dataset.offsetY)}px`;
+      const zone = dropZone.getBoundingClientRect();
+      const over = event.clientX >= zone.left && event.clientX <= zone.right
+        && event.clientY >= zone.top && event.clientY <= zone.bottom;
+      dropZone.classList.toggle("is-over", over);
+    }
+
+    function endPointerDrag(event) {
+      if (!pointerAnswer || event.pointerId !== activePointerId) return;
+      const button = pointerAnswer;
+      const zone = dropZone.getBoundingClientRect();
+      const dropped = event.clientX >= zone.left && event.clientX <= zone.right
+        && event.clientY >= zone.top && event.clientY <= zone.bottom;
+      button.classList.remove("is-dragging");
+      button.style.left = "";
+      button.style.top = "";
+      dropZone.classList.remove("is-over");
+      pointerAnswer = null;
+      activePointerId = null;
+      if (dropped) {
+        submitAnswer(button.dataset.answer);
+        suppressClick = true;
+        window.setTimeout(() => { suppressClick = false; }, 0);
+      }
+    }
+
+    document.getElementById("start-button").addEventListener("click", startGame);
+    document.getElementById("home-how-button").addEventListener("click", () => showScreen("how"));
+    document.getElementById("how-start-button").addEventListener("click", startGame);
+    document.getElementById("how-back-button").addEventListener("click", () => showScreen("home"));
+    document.getElementById("nav-how").addEventListener("click", () => showScreen("how"));
+    document.getElementById("nav-home").addEventListener("click", () => showScreen("home"));
+    document.getElementById("play-again-button").addEventListener("click", startGame);
+    document.getElementById("win-home-button").addEventListener("click", () => showScreen("home"));
+
+    for (const button of answerButtons) {
+      button.addEventListener("pointerdown", (event) => startPointerDrag(event, button));
+      button.addEventListener("pointermove", movePointerDrag);
+      button.addEventListener("pointerup", endPointerDrag);
+      button.addEventListener("pointercancel", endPointerDrag);
+      button.addEventListener("click", () => {
+        if (suppressClick) {
+          suppressClick = false;
+          return;
+        }
+        if (!pointerAnswer) submitAnswer(button.dataset.answer);
+      });
+    }
+
+    dropZone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      dropZone.classList.add("is-over");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("is-over"));
+    dropZone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("is-over");
+      const choice = event.dataTransfer.getData("text/plain");
+      if (choice === "yes" || choice === "no") submitAnswer(choice);
+    });
+    for (const button of answerButtons) {
+      button.addEventListener("dragstart", (event) => {
+        event.dataTransfer.setData("text/plain", button.dataset.answer);
+        event.dataTransfer.effectAllowed = "move";
+      });
+    }
+  </script>
+</body>
+</html>
