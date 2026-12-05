@@ -284,35 +284,66 @@ class BiologyKeyQuest:
                 sample_rate, sample_size, channels = mixer_settings
 
             melody = (
-                72, None, 76, 79, 81, None, 79, 76,
-                74, None, 76, 79, 76, None, 74, None,
-                72, None, 76, 79, 84, None, 81, 79,
-                76, None, 74, 76, 72, None, None, None,
+                74, 78, 81, 83, 81, 78, 76, 78,
+                79, 81, 83, 86, 83, 81, 79, 76,
+                78, 81, 83, 86, 88, 86, 83, 81,
+                79, 76, 78, 81, 78, 76, 74, None,
             )
-            tempo = 100
+            chords = ((50, 54, 57), (45, 49, 52), (47, 50, 54), (43, 47, 50))
+            arpeggio = (0, 1, 2, 1, 0, 1, 2, 1)
+            tempo = 156
             step_duration = 60 / tempo / 2
             samples_per_step = int(sample_rate * step_duration)
             audio = array("h")
 
             for step, note in enumerate(melody):
-                bass_note = (48, 43, 45, 41)[step // 8]
+                chord = chords[step // 8]
+                bass_note = chord[0] - 12
+                arpeggio_note = chord[arpeggio[step % 8]] + 12
+                beat_in_bar = step % 8
                 for sample in range(samples_per_step):
                     time = sample / sample_rate
                     value = 0.0
+                    attack = min(1.0, time / 0.008)
                     if note is not None:
-                        envelope = math.exp(-7 * time / step_duration)
+                        envelope = attack * math.exp(-2.2 * time / step_duration)
                         frequency = 440 * 2 ** ((note - 69) / 12)
-                        value += 0.28 * envelope * math.sin(2 * math.pi * frequency * time)
-                    if step % 4 == 0:
-                        bass_envelope = math.exp(-9 * time / step_duration)
+                        phase = 2 * math.pi * frequency * time
+                        lead = math.sin(phase) + 0.3 * math.sin(2 * phase) + 0.12 * math.sin(3 * phase)
+                        value += 0.22 * envelope * lead / 1.42
+
+                    arpeggio_frequency = 440 * 2 ** ((arpeggio_note - 69) / 12)
+                    arpeggio_envelope = attack * math.exp(-5 * time / step_duration)
+                    value += 0.08 * arpeggio_envelope * math.sin(2 * math.pi * arpeggio_frequency * time)
+
+                    if step % 2 == 0:
+                        bass_envelope = attack * math.exp(-4 * time / step_duration)
                         frequency = 440 * 2 ** ((bass_note - 69) / 12)
-                        value += 0.16 * bass_envelope * math.sin(2 * math.pi * frequency * time)
+                        value += 0.14 * bass_envelope * math.sin(2 * math.pi * frequency * time)
+
+                    if beat_in_bar in (0, 4) and time < 0.16:
+                        kick_phase = 2 * math.pi * (130 * time - 250 * time * time)
+                        value += 0.2 * math.exp(-time / 0.045) * math.sin(kick_phase)
+                    elif beat_in_bar in (2, 6):
+                        snare_envelope = math.exp(-time / 0.035)
+                        value += 0.06 * snare_envelope * (
+                            math.sin(2 * math.pi * 190 * time)
+                            + 0.4 * math.sin(2 * math.pi * 1250 * time)
+                        )
+
+                    if step % 2 == 1:
+                        hat_envelope = math.exp(-time / 0.025)
+                        value += 0.018 * hat_envelope * (
+                            math.sin(2 * math.pi * 4200 * time)
+                            + 0.5 * math.sin(2 * math.pi * 6100 * time)
+                        )
+
                     value = max(-1.0, min(1.0, value))
                     for _ in range(channels):
                         audio.append(int(value * 32767))
 
             sound = pygame.mixer.Sound(buffer=audio.tobytes())
-            sound.set_volume(0.3)
+            sound.set_volume(0.5)
             self._background_sound = sound
             self._background_channel = sound.play(loops=-1)
             return True
