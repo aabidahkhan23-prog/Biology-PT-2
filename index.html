@@ -702,6 +702,63 @@
       to { opacity: 0; transform: translate(-50%, -50%) scale(5.8); }
     }
 
+    .water-splash {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      clip-path: ellipse(0% 0% at 50% 100%);
+      background:
+        radial-gradient(ellipse at 50% 100%, rgb(255 255 255 / 94%) 0 8%, transparent 33%),
+        radial-gradient(ellipse at 22% 88%, rgb(255 255 255 / 68%), transparent 36%),
+        radial-gradient(ellipse at 78% 91%, rgb(115 239 238 / 82%), transparent 42%),
+        linear-gradient(180deg, rgb(143 242 255 / 90%), rgb(75 201 231 / 93%) 48%, rgb(94 228 208 / 94%));
+      backdrop-filter: blur(5px) saturate(1.3);
+      -webkit-backdrop-filter: blur(5px) saturate(1.3);
+      animation: water-splash-in .42s cubic-bezier(.18,.78,.26,1) forwards,
+        water-splash-out .48s cubic-bezier(.52,.06,.78,.22) .38s forwards;
+    }
+    .water-splash::before,
+    .water-splash::after {
+      position: absolute;
+      content: "";
+      left: -12%;
+      width: 124%;
+      height: 25vh;
+      min-height: 150px;
+      border: 2px solid rgb(255 255 255 / 72%);
+      border-radius: 48% 52% 0 0 / 38% 42% 0 0;
+      box-shadow: 0 -12px 36px rgb(255 255 255 / 42%), inset 0 8px 24px rgb(255 255 255 / 28%);
+    }
+    .water-splash::before { top: 36%; transform: rotate(-3deg); }
+    .water-splash::after { top: 43%; opacity: .55; transform: rotate(4deg) scaleX(.92); }
+    .water-drop {
+      position: absolute;
+      left: var(--drop-x);
+      top: 56%;
+      width: var(--drop-size);
+      height: calc(var(--drop-size) * 1.22);
+      border: 1px solid rgb(255 255 255 / 88%);
+      border-radius: 52% 48% 60% 40%;
+      background: linear-gradient(145deg, rgb(255 255 255 / 92%), rgb(134 244 255 / 62%) 42%, rgb(64 175 226 / 52%));
+      box-shadow: inset -3px -5px 10px rgb(32 131 194 / 24%), 0 3px 14px rgb(255 255 255 / 60%);
+      opacity: 0;
+      transform: translateY(26px) rotate(28deg) scale(.35);
+      animation: water-drop-pop .62s cubic-bezier(.16,.78,.28,1) .12s both;
+    }
+    @keyframes water-splash-in {
+      to { clip-path: ellipse(150% 135% at 50% 100%); }
+    }
+    @keyframes water-splash-out {
+      to { clip-path: ellipse(155% 0% at 50% 0%); }
+    }
+    @keyframes water-drop-pop {
+      18% { opacity: 1; }
+      68% { opacity: .94; transform: translateY(-38px) rotate(-18deg) scale(1); }
+      to { opacity: 0; transform: translateY(12px) rotate(12deg) scale(.62); }
+    }
+
     .win-panel { isolation: isolate; border-color: rgb(255 255 255 / 98%); background: linear-gradient(145deg, rgb(255 255 255 / 94%), rgb(222 250 255 / 84%) 52%, rgb(218 255 235 / 82%)); }
     .win-panel::before {
       position: absolute;
@@ -750,10 +807,18 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
       .bubble { animation: none; opacity: .2; }
+      .water-splash { animation-duration: .01ms, .01ms; animation-delay: 0s, .02s; }
     }
   </style>
 </head>
 <body>
+  <div class="water-splash" id="water-splash" aria-hidden="true" hidden>
+    <span class="water-drop" style="--drop-x: 17%; --drop-size: 28px;"></span>
+    <span class="water-drop" style="--drop-x: 31%; --drop-size: 18px; animation-delay: .04s;"></span>
+    <span class="water-drop" style="--drop-x: 48%; --drop-size: 36px; animation-delay: .09s;"></span>
+    <span class="water-drop" style="--drop-x: 66%; --drop-size: 22px; animation-delay: .02s;"></span>
+    <span class="water-drop" style="--drop-x: 82%; --drop-size: 30px; animation-delay: .07s;"></span>
+  </div>
   <div class="bubble-field" aria-hidden="true">
     <span class="bubble" style="--bubble-x: 5%; --bubble-size: 42px; --bubble-duration: 20s; --bubble-delay: -11s; --bubble-drift: 22px;"></span>
     <span class="bubble" style="--bubble-x: 13%; --bubble-size: 24px; --bubble-duration: 16s; --bubble-delay: -4s; --bubble-drift: -18px;"></span>
@@ -1132,6 +1197,79 @@
 
     updateCollectionSummary();
 
+    function playWaterSplashSound() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      try {
+        const context = new AudioContextClass();
+        const now = context.currentTime;
+        const sampleCount = Math.floor(context.sampleRate * 0.42);
+        const noiseBuffer = context.createBuffer(1, sampleCount, context.sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < sampleCount; i += 1) {
+          noiseData[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+        }
+
+        const splash = context.createBufferSource();
+        splash.buffer = noiseBuffer;
+        const softWater = context.createBiquadFilter();
+        softWater.type = "lowpass";
+        softWater.frequency.setValueAtTime(1500, now);
+        softWater.frequency.exponentialRampToValueAtTime(420, now + 0.38);
+        const waterVolume = context.createGain();
+        waterVolume.gain.setValueAtTime(0.001, now);
+        waterVolume.gain.linearRampToValueAtTime(0.24, now + 0.025);
+        waterVolume.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        splash.connect(softWater).connect(waterVolume).connect(context.destination);
+
+        const shimmer = context.createBiquadFilter();
+        shimmer.type = "bandpass";
+        shimmer.frequency.value = 2100;
+        shimmer.Q.value = 0.7;
+        const shimmerVolume = context.createGain();
+        shimmerVolume.gain.setValueAtTime(0.001, now);
+        shimmerVolume.gain.linearRampToValueAtTime(0.065, now + 0.018);
+        shimmerVolume.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        splash.connect(shimmer).connect(shimmerVolume).connect(context.destination);
+
+        const bubbleTone = context.createOscillator();
+        bubbleTone.type = "sine";
+        bubbleTone.frequency.setValueAtTime(520, now);
+        bubbleTone.frequency.exponentialRampToValueAtTime(170, now + 0.32);
+        const bubbleVolume = context.createGain();
+        bubbleVolume.gain.setValueAtTime(0.001, now);
+        bubbleVolume.gain.linearRampToValueAtTime(0.055, now + 0.025);
+        bubbleVolume.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        bubbleTone.connect(bubbleVolume).connect(context.destination);
+
+        splash.start(now);
+        splash.stop(now + 0.42);
+        bubbleTone.start(now);
+        bubbleTone.stop(now + 0.32);
+        window.setTimeout(() => context.close(), 800);
+      } catch {
+        // The visual transition still works if audio is unavailable.
+      }
+    }
+
+    function startGameWithSplash() {
+      const splash = document.getElementById("water-splash");
+      const startButton = document.getElementById("animal-start-button");
+      if (startButton.disabled) return;
+      startButton.disabled = true;
+      playWaterSplashSound();
+      splash.hidden = false;
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const revealDelay = reducedMotion ? 30 : 420;
+      const finishDelay = reducedMotion ? 100 : 950;
+      window.setTimeout(startGame, revealDelay);
+      window.setTimeout(() => {
+        splash.hidden = true;
+        startButton.disabled = false;
+      }, finishDelay);
+    }
+
     function startGame() {
       node = "feathers";
       questionsAsked = 0;
@@ -1296,7 +1434,7 @@
     });
     document.getElementById("play-again-button").addEventListener("click", showAnimalList);
     document.getElementById("win-home-button").addEventListener("click", () => showScreen("home"));
-    document.getElementById("animal-start-button").addEventListener("click", startGame);
+    document.getElementById("animal-start-button").addEventListener("click", startGameWithSplash);
 
     for (const button of answerButtons) {
       button.addEventListener("pointerdown", (event) => startPointerDrag(event, button));
