@@ -25,15 +25,10 @@ PALE_YELLOW = (255, 244, 204)
 
 # Players choose an animal silently; each answer follows one branch of this key.
 KEY = {
-    "wings": {
-        "question": "Does it have wings?",
-        "yes": "feathers",
-        "no": "fins_and_gills",
-    },
     "feathers": {
         "question": "Does it have feathers?",
         "yes": "flight",
-        "no": "six_legs",
+        "no": "wings_no_feathers",
     },
     "flight": {
         "question": "Can it fly?",
@@ -44,6 +39,11 @@ KEY = {
         "question": "Does it have a round facial disk around its eyes?",
         "yes": "owl",
         "no": "eagle",
+    },
+    "wings_no_feathers": {
+        "question": "Does it have wings?",
+        "yes": "six_legs",
+        "no": "fins_and_gills",
     },
     "six_legs": {
         "question": "Does it have six legs?",
@@ -96,6 +96,16 @@ ANIMAL_NOTES = {
     "crocodile": "A crocodile is a reptile with four legs and dry scales.",
     "snake": "A snake is a reptile with dry scales and no legs.",
 }
+
+ANIMAL_GROUPS = {
+    "Birds": ("eagle", "owl", "penguin"),
+    "Mammals": ("bat", "dolphin"),
+    "Reptiles": ("turtle", "crocodile", "snake"),
+    "Amphibians": ("frog",),
+    "Fish": ("shark",),
+    "Invertebrates": ("butterfly", "octopus"),
+}
+
 
 def draw_text(surface, text, font, color, position, center=False):
     """Draw text at a top-left position, or centered on the given position."""
@@ -200,7 +210,7 @@ class BiologyKeyQuest:
         return False
 
     def start_game(self):
-        self.node = "wings"
+        self.node = "feathers"
         self.animal = None
         self.questions_asked = 0
         self.dragging = None
@@ -318,16 +328,25 @@ class BiologyKeyQuest:
             center=True,
         )
 
-        for index, name in enumerate(ANIMAL_NOTES):
-            column, row = divmod(index, 4)
-            x = 170 + column * 235
-            y = 250 + row * 53
-            pygame.draw.circle(self.screen, YELLOW, (x, y + 11), 9)
-            draw_text(self.screen, name.title(), self.body_font, INK, (x + 20, y))
+        for index, (category, names) in enumerate(ANIMAL_GROUPS.items()):
+            column, row = index % 3, index // 3
+            x = 112 + column * 260
+            y = 220 + row * 145
+            card = pygame.Rect(x, y, 235, 132)
+            pygame.draw.rect(self.screen, PALE_BLUE, card, border_radius=18)
+            draw_text(self.screen, category, self.small_font, PURPLE, (x + 16, y + 12))
+            for name_index, name in enumerate(names):
+                draw_text(
+                    self.screen,
+                    name.title(),
+                    self.small_font,
+                    INK,
+                    (x + 16, y + 43 + name_index * 25),
+                )
 
-        start_rect = pygame.Rect(300, 505, 400, 68)
+        start_rect = pygame.Rect(300, 520, 400, 58)
         home_rect = pygame.Rect(20, 20, 115, 46)
-        draw_button(self.screen, start_rect, "I HAVE ONE - START!", self.button_font, GREEN, mouse_position)
+        draw_button(self.screen, start_rect, "START THE GAME", self.button_font, GREEN, mouse_position)
         draw_button(self.screen, home_rect, "HOME", self.small_font, BLUE, mouse_position)
         self.choose_buttons = {"start": start_rect, "home": home_rect}
 

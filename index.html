@@ -184,22 +184,48 @@
       line-height: 1.5;
     }
 
-    .animal-roster {
+    .animal-groups {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
       max-width: 650px;
       margin: 26px auto 32px;
+      text-align: left;
+    }
+
+    .animal-group {
+      padding: 12px;
+      border: 1px solid #ebe4fc;
+      border-radius: 14px;
+      background: #faf8ff;
+    }
+
+    .animal-group h3 {
+      margin: 0 0 9px;
+      color: var(--purple);
+      font-size: 13px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .animal-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
 
-    .animal-roster li {
-      padding: 12px 10px;
-      border: 1px solid #ebe4fc;
-      border-radius: 14px;
-      background: #faf8ff;
+    .animal-list li {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border-radius: 10px;
+      background: white;
       color: var(--ink);
+      font-size: 13px;
       font-weight: 800;
     }
 
@@ -297,6 +323,7 @@
     .win-panel { position: relative; overflow: hidden; }
     .win-emoji { margin: 6px 0 12px; font-size: 65px; }
     .win-title { color: var(--pink); }
+    .revealed-picture { margin: 3px 0 7px; font-size: 66px; line-height: 1; }
     .animal-name { margin: 14px 0; color: var(--purple); font-size: clamp(36px, 8vw, 62px); font-weight: 1000; }
     .animal-note { max-width: 500px; margin: 0 auto 28px; color: var(--muted); font-size: 19px; line-height: 1.55; }
     .confetti-piece {
@@ -323,8 +350,9 @@
       .game-panel { padding: 22px 15px; }
       .answer-row { gap: 10px; }
       .answer { min-height: 60px; }
-      .animal-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .animal-roster li { padding: 10px 6px; font-size: 14px; }
+      .animal-groups { grid-template-columns: 1fr; gap: 8px; margin: 18px auto 22px; }
+      .animal-group { padding: 10px; }
+      .animal-list li { font-size: 13px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -373,23 +401,53 @@
       <section class="panel" id="animal-screen" aria-labelledby="animal-title" hidden>
         <p class="eyebrow">First, choose in your head</p>
         <h2 id="animal-title">Pick an animal—don't click it!</h2>
-        <p class="intro">Choose one name from this field guide and keep it secret. You’ll answer clues about the animal you picked.</p>
-        <ul class="animal-roster" aria-label="Animals to choose from">
-          <li>Eagle</li>
-          <li>Owl</li>
-          <li>Penguin</li>
-          <li>Butterfly</li>
-          <li>Bat</li>
-          <li>Shark</li>
-          <li>Octopus</li>
-          <li>Frog</li>
-          <li>Turtle</li>
-          <li>Dolphin</li>
-          <li>Crocodile</li>
-          <li>Snake</li>
-        </ul>
+        <p class="intro">Pick one animal in your mind—don't click it. Remember your choice, then answer the clues about it.</p>
+        <div class="animal-groups" aria-label="Animal field guide">
+          <section class="animal-group" aria-labelledby="birds-heading">
+            <h3 id="birds-heading">Birds</h3>
+            <ul class="animal-list">
+              <li><span aria-hidden="true">🦅</span>Eagle</li>
+              <li><span aria-hidden="true">🦉</span>Owl</li>
+              <li><span aria-hidden="true">🐧</span>Penguin</li>
+            </ul>
+          </section>
+          <section class="animal-group" aria-labelledby="mammals-heading">
+            <h3 id="mammals-heading">Mammals</h3>
+            <ul class="animal-list">
+              <li><span aria-hidden="true">🦇</span>Bat</li>
+              <li><span aria-hidden="true">🐬</span>Dolphin</li>
+            </ul>
+          </section>
+          <section class="animal-group" aria-labelledby="reptiles-heading">
+            <h3 id="reptiles-heading">Reptiles</h3>
+            <ul class="animal-list">
+              <li><span aria-hidden="true">🐢</span>Turtle</li>
+              <li><span aria-hidden="true">🐊</span>Crocodile</li>
+              <li><span aria-hidden="true">🐍</span>Snake</li>
+            </ul>
+          </section>
+          <section class="animal-group" aria-labelledby="amphibians-heading">
+            <h3 id="amphibians-heading">Amphibians</h3>
+            <ul class="animal-list">
+              <li><span aria-hidden="true">🐸</span>Frog</li>
+            </ul>
+          </section>
+          <section class="animal-group" aria-labelledby="fish-heading">
+            <h3 id="fish-heading">Fish</h3>
+            <ul class="animal-list">
+              <li><span aria-hidden="true">🦈</span>Shark</li>
+            </ul>
+          </section>
+          <section class="animal-group" aria-labelledby="invertebrates-heading">
+            <h3 id="invertebrates-heading">Invertebrates</h3>
+            <ul class="animal-list">
+              <li><span aria-hidden="true">🦋</span>Butterfly</li>
+              <li><span aria-hidden="true">🐙</span>Octopus</li>
+            </ul>
+          </section>
+        </div>
         <div class="button-row">
-          <button class="button button-green button-large" id="animal-start-button" type="button">I have one—start!</button>
+          <button class="button button-green button-large" id="animal-start-button" type="button">Start the game</button>
         </div>
       </section>
 
@@ -415,6 +473,7 @@
         <div class="win-emoji" aria-hidden="true">🎉</div>
         <p class="eyebrow">You followed the key!</p>
         <h2 class="win-title" id="win-title">WOHHOOO!</h2>
+        <div class="revealed-picture" id="animal-picture" role="img"></div>
         <p class="animal-name" id="animal-name"></p>
         <p class="animal-note" id="animal-note"></p>
         <div class="button-row">
@@ -431,15 +490,10 @@
     "use strict";
 
     const key = {
-      wings: {
-        question: "Does it have wings?",
-        yes: "feathers",
-        no: "fins_and_gills"
-      },
       feathers: {
         question: "Does it have feathers?",
         yes: "flight",
-        no: "six_legs"
+        no: "wings_no_feathers"
       },
       flight: {
         question: "Can it fly?",
@@ -450,6 +504,11 @@
         question: "Does it have a round facial disk around its eyes?",
         yes: "owl",
         no: "eagle"
+      },
+      wings_no_feathers: {
+        question: "Does it have wings?",
+        yes: "six_legs",
+        no: "fins_and_gills"
       },
       six_legs: {
         question: "Does it have six legs?",
@@ -502,7 +561,7 @@
       crocodile: "A crocodile is a reptile with four legs and dry scales.",
       snake: "A snake is a reptile with dry scales and no legs."
     };
-    const maxQuestions = 7;
+    const maxQuestions = 8;
     const screens = {
       home: document.getElementById("home-screen"),
       how: document.getElementById("how-screen"),
@@ -529,7 +588,7 @@
     }
 
     function startGame() {
-      node = "wings";
+      node = "feathers";
       questionsAsked = 0;
       updateClue();
       showScreen("game");
@@ -562,6 +621,13 @@
     }
 
     function showWin(animal) {
+      const pictures = {
+        eagle: "🦅", owl: "🦉", penguin: "🐧", butterfly: "🦋",
+        bat: "🦇", shark: "🦈", octopus: "🐙", frog: "🐸",
+        turtle: "🐢", dolphin: "🐬", crocodile: "🐊", snake: "🐍"
+      };
+      document.getElementById("animal-picture").textContent = pictures[animal];
+      document.getElementById("animal-picture").setAttribute("aria-label", animal);
       document.getElementById("animal-name").textContent = animal.toUpperCase();
       document.getElementById("animal-note").textContent = animals[animal];
       showScreen("win");
