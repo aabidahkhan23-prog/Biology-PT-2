@@ -2,8 +2,14 @@
 
 ## The Great Biology Key Quest
 
-Play the browser version here: [The Great Biology Key Quest](https://aabidahkhan23-prog.github.io/Biology-PT-2/).
-It works on desktop and mobile browsers with no installation needed.
+The browser version is configured to publish at
+[The Great Biology Key Quest](https://aabidahkhan23-prog.github.io/Biology-PT-2/)
+and works on desktop and mobile browsers with no installation needed. To
+activate the link, open the repository's
+[Pages settings](https://github.com/aabidahkhan23-prog/Biology-PT-2/settings/pages)
+and select **GitHub Actions** as the build and deployment source. Then rerun
+the **Deploy biology key quest** workflow from the Actions tab if it does not
+start automatically.
 
 The project also includes a Pygame version in `biology_key_quest.py`.
 
