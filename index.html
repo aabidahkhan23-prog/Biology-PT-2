@@ -1438,7 +1438,7 @@
         musicAudio.play().catch(() => { musicPlayerLabel.textContent = "Press play to listen"; });
       }, { once: true });
       musicAudio.addEventListener("error", () => { musicPlayerLabel.textContent = "Soundtrack could not load"; }, { once: true });
-      musicAudio.src = "assets/soundtrack.mp3";
+      musicAudio.src = "https://raw.githubusercontent.com/aabidahkhan23-prog/Biology-PT-2/main/assets/soundtrack.mp3";
       musicAudio.load();
       musicFrameContainer.hidden = false;
       musicAudio.hidden = false;
