@@ -94,6 +94,12 @@
       font-weight: 800;
     }
 
+    .music-enable-button {
+      min-height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+
     .music-player-frame {
       width: 200px;
       aspect-ratio: 16 / 9;
@@ -404,13 +410,15 @@
     </header>
 
     <section class="music-player" aria-label="Game soundtrack">
-      <p class="music-player-label">Soundtrack</p>
-      <div class="music-player-frame">
+      <p class="music-player-label" id="music-player-label">Soundtrack</p>
+      <button class="button button-quiet music-enable-button" id="music-enable-button" type="button">Enable music</button>
+      <div class="music-player-frame" id="music-frame-container" hidden>
         <iframe
-          src="https://www.youtube-nocookie.com/embed/Cz2YCRmDOFk?start=103&amp;controls=1&amp;rel=0"
+          id="music-frame"
           title="Game soundtrack, starting at 1 minute 43 seconds"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerpolicy="strict-origin-when-cross-origin"
+          hidden
           allowfullscreen>
         </iframe>
       </div>
@@ -687,6 +695,10 @@
     };
     const navHome = document.getElementById("nav-home");
     const navHow = document.getElementById("nav-how");
+    const musicEnableButton = document.getElementById("music-enable-button");
+    const musicFrameContainer = document.getElementById("music-frame-container");
+    const musicFrame = document.getElementById("music-frame");
+    const musicPlayerLabel = document.getElementById("music-player-label");
     const dropZone = document.getElementById("drop-zone");
     const answerButtons = [...document.querySelectorAll("[data-answer]")];
     let node = "feathers";
@@ -817,6 +829,13 @@
     document.getElementById("how-back-button").addEventListener("click", () => showScreen("home"));
     document.getElementById("nav-how").addEventListener("click", () => showScreen("how"));
     document.getElementById("nav-home").addEventListener("click", () => showScreen("home"));
+    musicEnableButton.addEventListener("click", () => {
+      musicFrame.src = "https://www.youtube-nocookie.com/embed/Cz2YCRmDOFk?start=103&autoplay=1&controls=1&rel=0";
+      musicFrameContainer.hidden = false;
+      musicFrame.hidden = false;
+      musicEnableButton.hidden = true;
+      musicPlayerLabel.textContent = "Soundtrack";
+    });
     document.getElementById("play-again-button").addEventListener("click", showAnimalList);
     document.getElementById("win-home-button").addEventListener("click", () => showScreen("home"));
     document.getElementById("animal-start-button").addEventListener("click", startGame);
