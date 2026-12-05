@@ -14,9 +14,8 @@ activate the link, open the repository's
 and select **GitHub Actions** as the build and deployment source. Then rerun
 the **Deploy biology key quest** workflow from the Actions tab if it does not
 start automatically.
-The browser game includes the official YouTube player above the game, starting
-at 1:43. Press the player's **Play** button; it stays visible as you move
-between game screens. Internet access is required.
+The browser game includes a compact YouTube soundtrack player above the game.
+Press **Play** in the player to listen; internet access is required.
 
 The project also includes a Pygame version in `biology_key_quest.py`.
 

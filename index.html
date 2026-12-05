@@ -82,24 +82,24 @@
     .music-player {
       display: grid;
       justify-items: center;
-      gap: 6px;
-      margin: 0 auto 14px;
+      gap: 5px;
+      margin: -8px 0 16px auto;
       text-align: center;
     }
 
     .music-player-label {
       margin: 0;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 800;
     }
 
     .music-player-frame {
-      width: min(100%, 360px);
+      width: 200px;
       aspect-ratio: 16 / 9;
       overflow: hidden;
       border: 2px solid white;
-      border-radius: 16px;
+      border-radius: 12px;
       box-shadow: var(--shadow);
     }
 
@@ -377,6 +377,8 @@
       .brand-mark { flex: 0 0 38px; width: 38px; height: 38px; }
       .top-actions { gap: 6px; }
       .top-actions .button { min-height: 40px; padding: 0 12px; font-size: 13px; }
+      .music-player { margin: -8px 0 14px auto; }
+      .music-player-frame { width: 176px; }
       .panel { border-radius: 25px; }
       .game-panel { padding: 22px 15px; }
       .answer-row { gap: 10px; }
@@ -402,7 +404,7 @@
     </header>
 
     <section class="music-player" aria-label="Game soundtrack">
-      <p class="music-player-label">Game soundtrack · Press play, then keep it playing as you play</p>
+      <p class="music-player-label">Soundtrack</p>
       <div class="music-player-frame">
         <iframe
           src="https://www.youtube-nocookie.com/embed/Cz2YCRmDOFk?start=103&amp;controls=1&amp;rel=0"
@@ -692,7 +694,6 @@
     let pointerAnswer = null;
     let activePointerId = null;
     let suppressClick = false;
-
     function showScreen(name) {
       for (const [screenName, element] of Object.entries(screens)) {
         element.hidden = screenName !== name;
