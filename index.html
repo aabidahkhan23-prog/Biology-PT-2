@@ -722,6 +722,7 @@
     let questionsAsked = 0;
     let pointerAnswer = null;
     let activePointerId = null;
+    let pointerDragActive = false;
     let suppressClick = false;
     function showScreen(name) {
       for (const [screenName, element] of Object.entries(screens)) {
@@ -800,19 +801,26 @@
 
     function startPointerDrag(event, button) {
       if (event.button !== 0 || screens.game.hidden) return;
-      event.preventDefault();
       pointerAnswer = button;
       activePointerId = event.pointerId;
+      pointerDragActive = false;
       const rect = button.getBoundingClientRect();
       button.dataset.offsetX = String(event.clientX - rect.left);
       button.dataset.offsetY = String(event.clientY - rect.top);
-      button.classList.add("is-dragging");
+      button.dataset.startX = String(event.clientX);
+      button.dataset.startY = String(event.clientY);
       button.setPointerCapture(event.pointerId);
-      movePointerDrag(event);
     }
 
     function movePointerDrag(event) {
       if (!pointerAnswer || event.pointerId !== activePointerId) return;
+      const startX = Number(pointerAnswer.dataset.startX);
+      const startY = Number(pointerAnswer.dataset.startY);
+      if (!pointerDragActive && Math.hypot(event.clientX - startX, event.clientY - startY) < 8) return;
+
+      pointerDragActive = true;
+      event.preventDefault();
+      pointerAnswer.classList.add("is-dragging");
       pointerAnswer.style.left = `${event.clientX - Number(pointerAnswer.dataset.offsetX)}px`;
       pointerAnswer.style.top = `${event.clientY - Number(pointerAnswer.dataset.offsetY)}px`;
       const zone = dropZone.getBoundingClientRect();
@@ -824,20 +832,24 @@
     function endPointerDrag(event) {
       if (!pointerAnswer || event.pointerId !== activePointerId) return;
       const button = pointerAnswer;
+      const wasDragged = pointerDragActive;
       const zone = dropZone.getBoundingClientRect();
       const dropped = event.clientX >= zone.left && event.clientX <= zone.right
         && event.clientY >= zone.top && event.clientY <= zone.bottom;
+      pointerAnswer = null;
+      activePointerId = null;
+      pointerDragActive = false;
+      if (!wasDragged) return;
+
       button.classList.remove("is-dragging");
       button.style.left = "";
       button.style.top = "";
       dropZone.classList.remove("is-over");
-      pointerAnswer = null;
-      activePointerId = null;
       if (dropped) {
         submitAnswer(button.dataset.answer);
-        suppressClick = true;
-        window.setTimeout(() => { suppressClick = false; }, 0);
       }
+      suppressClick = true;
+      window.setTimeout(() => { suppressClick = false; }, 0);
     }
 
     document.getElementById("start-button").addEventListener("click", showAnimalList);
