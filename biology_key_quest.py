@@ -52,27 +52,77 @@ KEY = {
     },
     "fins_and_gills": {
         "question": "Does it have fins and gills?",
-        "yes": "shark",
+        "yes": "open_gill_slits",
         "no": "eight_arms",
+    },
+    "open_gill_slits": {
+        "question": "Does it have open gill slits instead of gill covers?",
+        "yes": "shark",
+        "no": "tube_snout",
+    },
+    "tube_snout": {
+        "question": "Does it have a long, tube-shaped snout?",
+        "yes": "seahorse",
+        "no": "round_spiny_body",
+    },
+    "round_spiny_body": {
+        "question": "Can it puff up into a round, spiny body?",
+        "yes": "pufferfish",
+        "no": "striped_body",
+    },
+    "striped_body": {
+        "question": "Does it have orange-and-white stripes?",
+        "yes": "clownfish",
+        "no": "deep_body",
+    },
+    "deep_body": {
+        "question": "Does it have a short, deep body and long tail fins?",
+        "yes": "goldfish",
+        "no": "salmon",
     },
     "eight_arms": {
         "question": "Does it have eight arms?",
         "yes": "octopus",
+        "no": "blowhole",
+    },
+    "blowhole": {
+        "question": "Does it breathe through a blowhole?",
+        "yes": "dolphin",
         "no": "moist_skin",
     },
     "moist_skin": {
         "question": "Does it have moist skin?",
-        "yes": "frog",
+        "yes": "no_legs",
         "no": "hard_shell",
+    },
+    "no_legs": {
+        "question": "Does it have no legs and a long, worm-like body?",
+        "yes": "caecilian",
+        "no": "external_gills",
+    },
+    "external_gills": {
+        "question": "Does it keep feathery external gills as an adult?",
+        "yes": "axolotl",
+        "no": "warty_skin",
+    },
+    "warty_skin": {
+        "question": "Does it have dry-looking, warty skin?",
+        "yes": "toad",
+        "no": "long_hind_legs",
+    },
+    "long_hind_legs": {
+        "question": "Does it have long, powerful hind legs for jumping?",
+        "yes": "frog",
+        "no": "yellow_markings",
+    },
+    "yellow_markings": {
+        "question": "Does it have black skin with bright yellow markings?",
+        "yes": "fire_salamander",
+        "no": "newt",
     },
     "hard_shell": {
         "question": "Does it have a hard shell?",
         "yes": "turtle",
-        "no": "flippers",
-    },
-    "flippers": {
-        "question": "Does it have flippers?",
-        "yes": "dolphin",
         "no": "four_legs",
     },
     "four_legs": {
@@ -88,11 +138,21 @@ ANIMAL_NOTES = {
     "penguin": "A penguin is a feathered bird that cannot fly.",
     "butterfly": "A butterfly is an insect with six legs and wings.",
     "bat": "A bat is a furry mammal with wings that can fly.",
-    "shark": "A shark is a fish with fins and gills.",
+    "shark": "A shark is a fish with fins and exposed gill slits.",
+    "seahorse": "A seahorse is a fish with an upright body and a tube-shaped snout.",
+    "pufferfish": "A pufferfish can inflate its body when threatened.",
+    "clownfish": "A clownfish is a reef fish with bright orange-and-white bands.",
+    "goldfish": "A goldfish is a freshwater fish with a short, deep body.",
+    "salmon": "A salmon is a streamlined fish that can migrate upriver.",
     "octopus": "An octopus is a sea animal with eight arms.",
     "frog": "A frog is an amphibian with moist skin.",
+    "toad": "A toad is an amphibian with dry-looking, warty skin.",
+    "axolotl": "An axolotl is an aquatic amphibian that keeps feathery gills as an adult.",
+    "newt": "A newt is a small amphibian with a flattened swimming tail.",
+    "fire_salamander": "A fire salamander has dark skin with bright yellow markings.",
+    "caecilian": "A caecilian is a legless, worm-shaped amphibian.",
     "turtle": "A turtle is a reptile with a hard shell.",
-    "dolphin": "A dolphin is a mammal with flippers that breathes air.",
+    "dolphin": "A dolphin is a mammal with flippers and a blowhole.",
     "crocodile": "A crocodile is a reptile with four legs and dry scales.",
     "snake": "A snake is a reptile with dry scales and no legs.",
 }
@@ -101,8 +161,8 @@ ANIMAL_GROUPS = {
     "Birds": ("eagle", "owl", "penguin"),
     "Mammals": ("bat", "dolphin"),
     "Reptiles": ("turtle", "crocodile", "snake"),
-    "Amphibians": ("frog",),
-    "Fish": ("shark",),
+    "Amphibians": ("frog", "toad", "axolotl", "newt", "fire_salamander", "caecilian"),
+    "Fish": ("shark", "seahorse", "pufferfish", "clownfish", "goldfish", "salmon"),
     "Invertebrates": ("butterfly", "octopus"),
 }
 
@@ -177,6 +237,7 @@ class BiologyKeyQuest:
         self.heading_font = pygame.font.Font(None, 46)
         self.body_font = pygame.font.Font(None, 31)
         self.small_font = pygame.font.Font(None, 24)
+        self.roster_name_font = pygame.font.Font(None, 18)
         self.button_font = pygame.font.Font(None, 32)
         self.big_button_font = pygame.font.Font(None, 38)
 
@@ -321,7 +382,7 @@ class BiologyKeyQuest:
         )
         draw_text(
             self.screen,
-            "Choose a name, but don't click it. Keep your animal secret!",
+            "Choose one of 22 names, but don't click it. Keep your choice secret!",
             self.body_font,
             INK,
             (WIDTH // 2, 180),
@@ -336,12 +397,20 @@ class BiologyKeyQuest:
             pygame.draw.rect(self.screen, PALE_BLUE, card, border_radius=18)
             draw_text(self.screen, category, self.small_font, PURPLE, (x + 16, y + 12))
             for name_index, name in enumerate(names):
+                label = name.replace("_", " ").title()
+                name_font = (
+                    self.small_font
+                    if self.small_font.size(label)[0] <= 108
+                    else self.roster_name_font
+                )
+                name_x = x + 14 + (name_index % 2) * 108
+                name_y = y + 43 + (name_index // 2) * 23
                 draw_text(
                     self.screen,
-                    name.title(),
-                    self.small_font,
+                    label,
+                    name_font,
                     INK,
-                    (x + 16, y + 43 + name_index * 25),
+                    (name_x, name_y),
                 )
 
         start_rect = pygame.Rect(300, 520, 400, 58)
@@ -465,7 +534,7 @@ class BiologyKeyQuest:
         pygame.draw.rect(self.screen, GREEN, panel, width=5, border_radius=34)
         draw_text(self.screen, "WOHHOOO!", self.title_font, PINK, (WIDTH // 2, 168), center=True)
         draw_text(self.screen, "You identified your animal!", self.heading_font, PURPLE, (WIDTH // 2, 232), center=True)
-        animal_name = self.animal.upper()
+        animal_name = self.animal.replace("_", " ").upper()
         draw_text(self.screen, animal_name, self.title_font, PURPLE, (WIDTH // 2, 328), center=True)
         draw_wrapped_text(
             self.screen,

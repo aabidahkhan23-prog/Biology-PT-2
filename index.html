@@ -401,7 +401,7 @@
       <section class="panel" id="animal-screen" aria-labelledby="animal-title" hidden>
         <p class="eyebrow">First, choose in your head</p>
         <h2 id="animal-title">Pick an animal—don't click it!</h2>
-        <p class="intro">Pick one animal in your mind—don't click it. Remember your choice, then answer the clues about it.</p>
+        <p class="intro">Pick one of these 22 animals in your mind—don't click it. Remember your choice, then answer the clues.</p>
         <div class="animal-groups" aria-label="Animal field guide">
           <section class="animal-group" aria-labelledby="birds-heading">
             <h3 id="birds-heading">Birds</h3>
@@ -430,12 +430,22 @@
             <h3 id="amphibians-heading">Amphibians</h3>
             <ul class="animal-list">
               <li><span aria-hidden="true">🐸</span>Frog</li>
+              <li><span aria-hidden="true">🐸</span>Toad</li>
+              <li><span aria-hidden="true">🦎</span>Axolotl</li>
+              <li><span aria-hidden="true">🦎</span>Newt</li>
+              <li><span aria-hidden="true">🔥🦎</span>Fire salamander</li>
+              <li><span aria-hidden="true">🪱</span>Caecilian</li>
             </ul>
           </section>
           <section class="animal-group" aria-labelledby="fish-heading">
             <h3 id="fish-heading">Fish</h3>
             <ul class="animal-list">
               <li><span aria-hidden="true">🦈</span>Shark</li>
+              <li><span aria-hidden="true">🐠</span>Seahorse</li>
+              <li><span aria-hidden="true">🐡</span>Pufferfish</li>
+              <li><span aria-hidden="true">🐠</span>Clownfish</li>
+              <li><span aria-hidden="true">🐟</span>Goldfish</li>
+              <li><span aria-hidden="true">🐟</span>Salmon</li>
             </ul>
           </section>
           <section class="animal-group" aria-labelledby="invertebrates-heading">
@@ -454,7 +464,7 @@
       <section class="panel game-panel" id="game-screen" aria-labelledby="game-title" hidden>
         <p class="eyebrow game-heading" id="game-title">Follow the clues</p>
         <p class="hint" id="round-label">Answer for the animal you chose.</p>
-        <div class="progress" role="progressbar" aria-label="Key progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+        <div class="progress" role="progressbar" aria-label="Key progress" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
         <div class="clue-box">
@@ -517,27 +527,77 @@
       },
       fins_and_gills: {
         question: "Does it have fins and gills?",
-        yes: "shark",
+        yes: "open_gill_slits",
         no: "eight_arms"
+      },
+      open_gill_slits: {
+        question: "Does it have open gill slits instead of gill covers?",
+        yes: "shark",
+        no: "tube_snout"
+      },
+      tube_snout: {
+        question: "Does it have a long, tube-shaped snout?",
+        yes: "seahorse",
+        no: "round_spiny_body"
+      },
+      round_spiny_body: {
+        question: "Can it puff up into a round, spiny body?",
+        yes: "pufferfish",
+        no: "striped_body"
+      },
+      striped_body: {
+        question: "Does it have orange-and-white stripes?",
+        yes: "clownfish",
+        no: "deep_body"
+      },
+      deep_body: {
+        question: "Does it have a short, deep body and long tail fins?",
+        yes: "goldfish",
+        no: "salmon"
       },
       eight_arms: {
         question: "Does it have eight arms?",
         yes: "octopus",
+        no: "blowhole"
+      },
+      blowhole: {
+        question: "Does it breathe through a blowhole?",
+        yes: "dolphin",
         no: "moist_skin"
       },
       moist_skin: {
         question: "Does it have moist skin?",
-        yes: "frog",
+        yes: "no_legs",
         no: "hard_shell"
+      },
+      no_legs: {
+        question: "Does it have no legs and a long, worm-like body?",
+        yes: "caecilian",
+        no: "external_gills"
+      },
+      external_gills: {
+        question: "Does it keep feathery external gills as an adult?",
+        yes: "axolotl",
+        no: "warty_skin"
+      },
+      warty_skin: {
+        question: "Does it have dry-looking, warty skin?",
+        yes: "toad",
+        no: "long_hind_legs"
+      },
+      long_hind_legs: {
+        question: "Does it have long, powerful hind legs for jumping?",
+        yes: "frog",
+        no: "yellow_markings"
+      },
+      yellow_markings: {
+        question: "Does it have black skin with bright yellow markings?",
+        yes: "fire_salamander",
+        no: "newt"
       },
       hard_shell: {
         question: "Does it have a hard shell?",
         yes: "turtle",
-        no: "flippers"
-      },
-      flippers: {
-        question: "Does it have flippers?",
-        yes: "dolphin",
         no: "four_legs"
       },
       four_legs: {
@@ -553,15 +613,25 @@
       penguin: "A penguin is a feathered bird that cannot fly.",
       butterfly: "A butterfly is an insect with six legs and wings.",
       bat: "A bat is a furry mammal with wings that can fly.",
-      shark: "A shark is a fish with fins and gills.",
+      shark: "A shark is a fish with fins and exposed gill slits.",
+      seahorse: "A seahorse is a fish with an upright body and a tube-shaped snout.",
+      pufferfish: "A pufferfish can inflate its body when threatened.",
+      clownfish: "A clownfish is a reef fish with bright orange-and-white bands.",
+      goldfish: "A goldfish is a freshwater fish with a short, deep body.",
+      salmon: "A salmon is a streamlined fish that can migrate upriver.",
       octopus: "An octopus is a sea animal with eight arms.",
       frog: "A frog is an amphibian with moist skin.",
+      toad: "A toad is an amphibian with dry-looking, warty skin.",
+      axolotl: "An axolotl is an aquatic amphibian that keeps feathery gills as an adult.",
+      newt: "A newt is a small amphibian with a flattened swimming tail.",
+      fire_salamander: "A fire salamander has dark skin with bright yellow markings.",
+      caecilian: "A caecilian is a legless, worm-shaped amphibian.",
       turtle: "A turtle is a reptile with a hard shell.",
-      dolphin: "A dolphin is a mammal with flippers that breathes air.",
+      dolphin: "A dolphin is a mammal with flippers and a blowhole.",
       crocodile: "A crocodile is a reptile with four legs and dry scales.",
       snake: "A snake is a reptile with dry scales and no legs."
     };
-    const maxQuestions = 8;
+    const maxQuestions = 11;
     const screens = {
       home: document.getElementById("home-screen"),
       how: document.getElementById("how-screen"),
@@ -623,12 +693,16 @@
     function showWin(animal) {
       const pictures = {
         eagle: "🦅", owl: "🦉", penguin: "🐧", butterfly: "🦋",
-        bat: "🦇", shark: "🦈", octopus: "🐙", frog: "🐸",
-        turtle: "🐢", dolphin: "🐬", crocodile: "🐊", snake: "🐍"
+        bat: "🦇", shark: "🦈", seahorse: "🐠", pufferfish: "🐡",
+        clownfish: "🐠", goldfish: "🐟", salmon: "🐟", octopus: "🐙",
+        frog: "🐸", toad: "🐸", axolotl: "🦎", newt: "🦎",
+        fire_salamander: "🔥🦎", caecilian: "🪱", turtle: "🐢",
+        dolphin: "🐬", crocodile: "🐊", snake: "🐍"
       };
       document.getElementById("animal-picture").textContent = pictures[animal];
-      document.getElementById("animal-picture").setAttribute("aria-label", animal);
-      document.getElementById("animal-name").textContent = animal.toUpperCase();
+      const displayName = animal.replaceAll("_", " ");
+      document.getElementById("animal-picture").setAttribute("aria-label", displayName);
+      document.getElementById("animal-name").textContent = displayName.toUpperCase();
       document.getElementById("animal-note").textContent = animals[animal];
       showScreen("win");
       makeConfetti();
